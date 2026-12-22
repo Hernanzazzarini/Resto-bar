@@ -1,0 +1,42 @@
+<div class="buscador">
+    <label class="campo">
+      Agregar producto
+      <input
+        type="search"
+        placeholder="Buscar en la carta…"
+        [value]="texto()"
+        (input)="texto.set($any($event.target).value)"
+        (keydown.enter)="$event.preventDefault(); elegirPrimero()"
+      />
+    </label>
+  
+    <!-- Filtro por categoría -->
+    <div class="categorias">
+      <button type="button" [class.activa]="categoriaId() === null" (click)="categoriaId.set(null)">
+        Todo
+      </button>
+      @for (c of carta.categorias(); track c.id) {
+        <button type="button" [class.activa]="categoriaId() === c.id" (click)="categoriaId.set(c.id)">
+          {{ c.nombre }}
+        </button>
+      }
+    </div>
+  
+    <!-- Resultados: tocar uno lo agrega a la cuenta -->
+    <ul class="resultados">
+      @for (p of resultados(); track p.id) {
+        <li>
+          <button type="button" [disabled]="!p.disponible" (click)="seleccionar(p)">
+            <span class="nombre">{{ p.nombre }}</span>
+            @if (p.disponible) {
+              <span class="precio">{{ p.precio | precio }}</span>
+            } @else {
+              <span class="agotado">Agotado</span>
+            }
+          </button>
+        </li>
+      } @empty {
+        <li class="sin-resultados">No hay productos con ese nombre</li>
+      }
+    </ul>
+  </div>

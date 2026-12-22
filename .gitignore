@@ -1,0 +1,12 @@
+# ===== Secretos (NUNCA se suben) =====
+.env
+.env.*
+!.env.example
+
+# ===== Archivos del sistema =====
+.DS_Store
+Thumbs.db
+
+# ===== Archivos temporales / paquetes =====
+*.tgz
+*.log

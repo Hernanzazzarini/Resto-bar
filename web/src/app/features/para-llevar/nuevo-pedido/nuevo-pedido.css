@@ -1,0 +1,132 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid var(--borde);
+  border-radius: 16px;
+  background: var(--superficie);
+}
+
+.cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cabecera h2 {
+  font-size: 22px;
+}
+
+.cerrar {
+  border: 0;
+  background: transparent;
+  color: var(--texto-suave);
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Dos campos lado a lado */
+.dos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.aviso {
+  color: var(--acento-oscuro);
+  font-weight: 600;
+}
+
+.alerta-error {
+  margin: 0;
+}
+
+.vacio {
+  margin: 0;
+  padding: 14px;
+  border-radius: 10px;
+  background: var(--fondo);
+  color: var(--texto-suave);
+  text-align: center;
+}
+
+/* ---------- Productos del pedido ---------- */
+.renglones {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+}
+
+.renglones li {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--borde);
+}
+
+.fila {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cantidad {
+  display: flex;
+  align-items: center;
+  border: 1px solid #d6d3d1;
+  border-radius: 8px;
+}
+
+.cantidad button {
+  width: 26px;
+  height: 26px;
+  border: 0;
+  background: transparent;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.cantidad span {
+  min-width: 20px;
+  text-align: center;
+  font-weight: 700;
+}
+
+.nombre {
+  flex: 1;
+}
+
+.subtotal {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.nota {
+  margin-left: 90px;
+  padding: 7px 10px;
+  border: 1px solid #d6d3d1;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 16px;
+}
+
+.total strong {
+  font-family: var(--fuente-titulos);
+  font-size: 22px;
+}

@@ -1,0 +1,166 @@
+/* Recuadro "Cuenta pedida" */
+.cuenta {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid #fcd34d;
+  border-radius: 12px;
+  background: #fffbeb;
+}
+
+.cabeza {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cabeza strong {
+  color: #78350f;
+}
+
+.cabeza span {
+  font-size: 12px;
+  color: var(--texto-suave);
+}
+
+/* Lista de importes: "Total ........ $ 15.800" */
+dl {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+dt {
+  color: var(--texto-suave);
+}
+
+dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.pago dt,
+.pago dd {
+  color: var(--ok);
+}
+
+.falta dd,
+.grande dd {
+  font-family: var(--fuente-titulos);
+  font-size: 20px;
+}
+
+.grande dt {
+  align-self: center;
+  color: var(--texto);
+  font-weight: 600;
+}
+
+.vuelto dd {
+  color: var(--ok);
+}
+
+.botones {
+  display: flex;
+  gap: 8px;
+}
+
+.botones .btn {
+  flex: 1;
+}
+
+.ancho {
+  width: 100%;
+}
+
+.ayuda {
+  color: var(--texto-suave);
+}
+
+.link,
+.link-peligro {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.link {
+  color: var(--acento-oscuro);
+}
+
+.link-peligro {
+  color: var(--error);
+}
+
+.alerta-error {
+  margin: 0;
+}
+
+/* ---------- Ventanas ---------- */
+.aviso {
+  margin: 0;
+  color: var(--texto-suave);
+  font-size: 13px;
+}
+
+.tilde {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.ancho-cobro {
+  max-width: 440px;
+}
+
+.fila-pago {
+  display: flex;
+  gap: 8px;
+}
+
+.fila-pago select,
+.fila-pago input {
+  padding: 10px 12px;
+  border: 1px solid #d6d3d1;
+  border-radius: 10px;
+  background: var(--superficie);
+}
+
+.fila-pago select {
+  flex: 1;
+}
+
+.fila-pago input {
+  width: 140px;
+  text-align: right;
+}
+
+.quitar {
+  border: 0;
+  background: transparent;
+  color: var(--texto-suave);
+  cursor: pointer;
+}
+
+.estado-suma {
+  margin: 0;
+  font-size: 13px;
+  color: var(--acento-oscuro);
+}
+
+.estado-suma.error {
+  color: var(--error);
+}

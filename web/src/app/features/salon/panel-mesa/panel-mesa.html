@@ -1,0 +1,277 @@
+<aside class="panel">
+  <div class="cabecera">
+    <div>
+      <h2>Mesa {{ mesa().numero }}</h2>
+      <span class="sub">{{ mesa().zona }} · {{ mesa().capacidad }} personas</span>
+    </div>
+    <span class="estado" [class]="mesa().estado.toLowerCase()">{{ mesa().estado }}</span>
+    <button type="button" class="cerrar" aria-label="Cerrar panel" (click)="cerrar.emit()">
+      ✕
+    </button>
+  </div>
+
+  @if (mesa().estado === 'OCUPADA') {
+    <!-- ===================== Mesa ocupada: la cuenta ===================== -->
+    @if (orden(); as o) {
+      <p class="info">
+        {{ o.comensales }} comensales · abierta {{ o.abiertaEn | date: 'HH:mm' }}
+        @if (o.abiertaPor) {
+          por {{ o.abiertaPor.nombre }}
+        }
+      </p>
+
+      <!-- Pedidos en cocina de esta mesa -->
+      @for (c of comandas(); track c.id) {
+        <div class="comanda" [class.lista]="c.estado === 'LISTA'">
+          <div>
+            <strong>Cocina · {{ estadoComanda[c.estado] }}</strong>
+            <span>
+              Enviado {{ c.enviadaEn | date: 'HH:mm' }} ·
+              @for (i of c.items; track $index) {
+                {{ i.cantidad }} {{ i.nombre }}{{ $last ? '' : ',' }}
+              }
+            </span>
+          </div>
+          @if (c.estado === 'LISTA') {
+            <button type="button" class="btn-ok" [disabled]="trabajando()" (click)="entregar(c)">
+              Entregado
+            </button>
+          }
+        </div>
+      }
+
+      @if (!bloqueada()) {
+        <app-buscador-productos (elegir)="agregar($event)" />
+      }
+
+      <!-- Productos cargados -->
+      @if (activos().length === 0) {
+        <p class="vacio">Todavía no se cargaron productos.</p>
+      } @else {
+        <ul class="items">
+          @for (item of activos(); track item.id) {
+            <li>
+              <div class="fila">
+                <!-- Sin enviar: se puede cambiar la cantidad. Enviado: queda fija -->
+                @if (item.comandaId === null && !bloqueada()) {
+                  <div class="cantidad-editable">
+                    <button
+                      type="button"
+                      aria-label="Restar"
+                      [disabled]="trabajando() || item.cantidad === 1"
+                      (click)="cambiarCantidad(item, -1)"
+                    >
+                      −
+                    </button>
+                    <span>{{ item.cantidad }}</span>
+                    <button
+                      type="button"
+                      aria-label="Sumar"
+                      [disabled]="trabajando()"
+                      (click)="cambiarCantidad(item, 1)"
+                    >
+                      +
+                    </button>
+                  </div>
+                } @else {
+                  <span class="cantidad">{{ item.cantidad }}</span>
+                }
+
+                <div class="nombre">
+                  <span>{{ item.nombreProducto }}</span>
+                  @if (item.notas) {
+                    <small>{{ item.notas }}</small>
+                  }
+                  @if (item.comandaId !== null) {
+                    <small class="en-cocina">Enviado a cocina</small>
+                  } @else if (vaACocina(item)) {
+                    <small class="sin-enviar">Sin enviar a cocina</small>
+                  }
+                </div>
+
+                <span class="subtotal">{{ item.subtotal | precio }}</span>
+              </div>
+
+              <!-- Nota ("sin cebolla"): se puede editar hasta que se manda a cocina -->
+              @if (notaEditando() === item.id) {
+                <form class="nota" (ngSubmit)="guardarNota(item)">
+                  <input
+                    name="nota"
+                    placeholder="Ej: sin cebolla, bien cocida"
+                    maxlength="200"
+                    [(ngModel)]="textoNota"
+                  />
+                  <button type="submit" class="btn-secundario">Guardar</button>
+                </form>
+              } @else if (!bloqueada()) {
+                <div class="acciones-item">
+                  @if (item.comandaId === null) {
+                    <button type="button" (click)="editarNota(item)">
+                      {{ item.notas ? 'Editar nota' : 'Agregar nota' }}
+                    </button>
+                  }
+                  @if (puedeAnular()) {
+                    <button
+                      type="button"
+                      class="peligro"
+                      (click)="pedirAnulacion({ tipo: 'item', item: item })"
+                    >
+                      Anular
+                    </button>
+                  }
+                </div>
+              }
+            </li>
+          }
+        </ul>
+      }
+
+      <!-- Anulados: quedan registrados, tachados -->
+      @if (anulados().length > 0) {
+        <ul class="items anulados">
+          @for (item of anulados(); track item.id) {
+            <li>
+              <div class="fila">
+                <span class="cantidad">{{ item.cantidad }}</span>
+                <div class="nombre">
+                  <span>{{ item.nombreProducto }}</span>
+                  <small>Anulado</small>
+                </div>
+                <span class="subtotal">{{ item.subtotal | precio }}</span>
+              </div>
+            </li>
+          }
+        </ul>
+      }
+
+      @if (errorAccion()) {
+        <p class="alerta-error">{{ errorAccion() }}</p>
+      }
+
+      @if (!bloqueada()) {
+        <button
+          type="button"
+          class="btn"
+          [disabled]="trabajando() || pendientesCocina() === 0"
+          (click)="enviarACocina()"
+        >
+          @if (pendientesCocina() > 0) {
+            Enviar a cocina ({{ pendientesCocina() }})
+          } @else {
+            Nada pendiente para cocina
+          }
+        </button>
+      }
+
+      <div class="total">
+        <span>Total</span>
+        <strong>{{ o.total | precio }}</strong>
+      </div>
+
+      <!-- Cuenta: emitir ticket, cobrar, imprimir -->
+      <app-cobro-mesa
+        [orden]="o"
+        [ticket]="ticket()"
+        [titulo]="'Mesa ' + mesa().numero"
+        [hayProductos]="activos().length > 0"
+        [sinEnviar]="pendientesCocina()"
+        (cambio)="ticket.set($event)"
+      />
+
+      <!-- Mesa abierta por error: se puede anular si no tiene productos -->
+      @if (puedeAnular() && activos().length === 0 && !ticket()) {
+        <button type="button" class="anular-mesa" (click)="pedirAnulacion({ tipo: 'mesa' })">
+          Anular mesa (abierta por error)
+        </button>
+      }
+    } @else {
+      <p class="vacio">Cargando la cuenta…</p>
+    }
+  } @else {
+    <!-- ================= Mesa libre o reservada: abrirla ================= -->
+    @if (reserva(); as r) {
+      <!-- La reserva de esta mesa: si llegó el cliente, se lo sienta acá -->
+      <div class="tarjeta-reserva">
+        <span class="etiqueta-reserva">Reserva de las {{ r.fechaHora | date: 'HH:mm' }}</span>
+        <strong>{{ r.apellido }}, {{ r.nombre }}</strong>
+        <span>{{ r.personas }} personas</span>
+        @if (r.notas) {
+          <span class="notas-reserva">📝 {{ r.notas }}</span>
+        }
+        @if (errorAccion()) {
+          <p class="alerta-error">{{ errorAccion() }}</p>
+        }
+        <button
+          type="button"
+          class="btn"
+          [disabled]="!turnoAbierto() || trabajando()"
+          (click)="sentarReserva()"
+        >
+          {{ trabajando() ? 'Sentando…' : 'Llegó: sentar' }}
+        </button>
+      </div>
+      <p class="separador">o abrila sin la reserva (otro cliente):</p>
+    } @else if (mesa().estado === 'RESERVADA') {
+      <p class="nota-reserva">Esta mesa tiene una reserva cerca de este horario.</p>
+    }
+
+    <div class="comensales">
+      <span>Comensales</span>
+      <div class="contador">
+        <button type="button" aria-label="Restar" (click)="cambiarComensales(-1)">−</button>
+        <strong>{{ comensales() }}</strong>
+        <button type="button" aria-label="Sumar" (click)="cambiarComensales(1)">+</button>
+      </div>
+    </div>
+
+    @if (error()) {
+      <p class="alerta-error">{{ error() }}</p>
+    }
+
+    <button
+      type="button"
+      class="btn"
+      [disabled]="!turnoAbierto() || ocupado()"
+      (click)="abrir.emit(comensales())"
+    >
+      {{ ocupado() ? 'Abriendo…' : 'Abrir mesa' }}
+    </button>
+    @if (!turnoAbierto()) {
+      <small class="ayuda">Necesitás un turno abierto para abrir mesas.</small>
+    }
+  }
+</aside>
+
+<!-- Confirmar anulación -->
+@if (anulacion(); as a) {
+  <div class="fondo-modal" (click)="anulacion.set(null)">
+    <form class="modal" (click)="$event.stopPropagation()" (ngSubmit)="confirmarAnulacion()">
+      @if (a.tipo === 'item') {
+        <h2>Anular producto</h2>
+        <p>
+          {{ a.item.cantidad }} × {{ a.item.nombreProducto }} ·
+          <strong>{{ a.item.subtotal | precio }}</strong>
+        </p>
+        <label class="campo">
+          Motivo
+          <input
+            name="motivo"
+            required
+            maxlength="200"
+            placeholder="Ej: el cliente cambió de idea"
+            [(ngModel)]="motivo"
+          />
+        </label>
+      } @else {
+        <h2>Anular mesa {{ mesa().numero }}</h2>
+        <p>La cuenta se anula y la mesa vuelve a quedar libre.</p>
+      }
+      <div class="acciones">
+        <button type="button" class="btn-secundario" (click)="anulacion.set(null)">Volver</button>
+        <button type="submit" class="btn-peligro" [disabled]="a.tipo === 'item' && !motivo.trim()">
+          Anular
+        </button>
+      </div>
+    </form>
+  </div>
+}

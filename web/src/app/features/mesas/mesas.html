@@ -1,0 +1,120 @@
+<div class="pagina">
+  <header class="encabezado">
+    <div class="titulo">
+      <h1>Mesas y QR</h1>
+      <span>Arrastrá las mesas para armar el croquis. Tocá una para editarla o ver su QR.</span>
+    </div>
+    <div class="botones">
+      <button
+        type="button"
+        class="btn-secundario"
+        [disabled]="imprimiendo() || mesas().length === 0"
+        (click)="imprimirTodos()"
+      >
+        {{ imprimiendo() ? 'Preparando…' : '🖨 Imprimir todos los QR' }}
+      </button>
+      <button type="button" class="btn" (click)="panel.set('nueva')">+ Nueva mesa</button>
+    </div>
+  </header>
+
+  @if (aviso()) {
+    <p class="aviso">✓ {{ aviso() }}</p>
+  }
+  @if (error()) {
+    <p class="alerta-error">{{ error() }}</p>
+  }
+
+  <div class="cuerpo">
+    <section class="tarjeta-plano">
+      <div class="barra">
+        <!-- Una pestaña por zona (las zonas se crean escribiendo una nueva en el panel) -->
+        <div class="zonas">
+          @for (z of zonas(); track z) {
+            <button type="button" [class.activa]="z === zona()" (click)="zona.set(z)">
+              {{ z }}
+            </button>
+          }
+        </div>
+
+        <!-- Aparece solo si hay mesas movidas sin guardar -->
+        @if (pendientes().length > 0) {
+          <div class="sin-guardar">
+            <span>
+              {{ pendientes().length }}
+              {{ pendientes().length === 1 ? 'mesa movida' : 'mesas movidas' }} sin guardar
+            </span>
+            <button type="button" class="link" (click)="descartarCambios()">Descartar</button>
+            <button
+              type="button"
+              class="btn"
+              [disabled]="guardando()"
+              (click)="guardarPosiciones()"
+            >
+              {{ guardando() ? 'Guardando…' : 'Guardar croquis' }}
+            </button>
+          </div>
+        }
+      </div>
+
+      <div class="scroll">
+        <div
+          class="plano"
+          [style.width.px]="tamanoPlano().ancho"
+          [style.height.px]="tamanoPlano().alto"
+        >
+          @if (cargando()) {
+            <p class="cargando">Cargando mesas…</p>
+          } @else if (mesasEnPlano().length === 0) {
+            <p class="cargando">No hay mesas en esta zona. Tocá "+ Nueva mesa".</p>
+          }
+
+          @for (mesa of mesasEnPlano(); track mesa.id) {
+            <div
+              class="mesa"
+              role="button"
+              tabindex="0"
+              [class.redonda]="mesa.forma === 'REDONDA'"
+              [class.elegida]="mesa.id === panel()"
+              [class.movida]="movidas().has(mesa.id)"
+              [style.left.px]="mesa.x"
+              [style.top.px]="mesa.y"
+              [style.width.px]="mesa.ancho"
+              [style.height.px]="mesa.alto"
+              [attr.aria-label]="'Mesa ' + mesa.numero"
+              (pointerdown)="alPresionar($event, mesa)"
+              (pointermove)="alMover($event)"
+              (pointerup)="alSoltar()"
+              (pointercancel)="alSoltar()"
+              (keydown.enter)="panel.set(mesa.id)"
+            >
+              <span class="numero">{{ mesa.numero }}</span>
+              <span class="detalle">{{ mesa.capacidad }} pers.</span>
+            </div>
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- Panel de la derecha: crear o editar -->
+    @if (panel() === 'nueva') {
+      <app-editar-mesa
+        [mesa]="null"
+        [zonas]="zonas()"
+        [zonaInicial]="zona()"
+        [numeroSugerido]="numeroSugerido()"
+        [lugarNuevo]="lugarNuevo()"
+        (guardada)="alGuardarMesa($event)"
+        (cerrar)="panel.set(null)"
+      />
+    } @else if (mesaElegida(); as m) {
+      <app-editar-mesa
+        [mesa]="m"
+        [zonas]="zonas()"
+        [zonaInicial]="m.zona"
+        (guardada)="alGuardarMesa($event)"
+        (eliminada)="alEliminarMesa($event)"
+        (cerrar)="panel.set(null)"
+      />
+    }
+  </div>
+</div>

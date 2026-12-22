@@ -1,0 +1,53 @@
+<div class="contenedor">
+  <aside class="lateral">
+    <div class="marca">
+      <div class="logo">RB</div>
+      <div>
+        <strong>Resto Bar</strong>
+        <span>Administración</span>
+      </div>
+    </div>
+
+    <nav>
+      @for (item of menu(); track item.ruta) {
+        <a [routerLink]="item.ruta" routerLinkActive="activo">{{ item.texto }}</a>
+      }
+    </nav>
+
+    <!-- Puntito verde: conectado en tiempo real con la API -->
+    <div class="en-vivo" [class.desconectado]="!tiempoReal.conectado()">
+      <i></i>{{ tiempoReal.conectado() ? 'En vivo' : 'Sin conexión' }}
+    </div>
+
+    <div class="usuario">
+      <div class="avatar">{{ iniciales() }}</div>
+      <div class="datos">
+        <strong>{{ auth.usuario()?.nombre }}</strong>
+        <span>{{ nombreRol() }}</span>
+        <button type="button" class="cambiar-clave" (click)="miPassword.set(true)">
+          Cambiar contraseña
+        </button>
+      </div>
+      <button type="button" (click)="auth.logout()" title="Cerrar sesión">Salir</button>
+    </div>
+  </aside>
+
+  <main class="contenido">
+    <router-outlet />
+  </main>
+</div>
+
+<!-- Avisos flotantes ("Mesa 7: pedido listo") -->
+<div class="avisos" aria-live="polite">
+  @for (aviso of avisos(); track aviso.id) {
+    <div class="aviso">
+      <span>🔔 {{ aviso.texto }}</span>
+      <button type="button" aria-label="Cerrar aviso" (click)="cerrarAviso(aviso.id)">✕</button>
+    </div>
+  }
+</div>
+
+<!-- Ventana: cambiar mi contraseña (la ven todos los usuarios) -->
+@if (miPassword()) {
+  <app-mi-password (cerrar)="miPassword.set(false)" />
+}

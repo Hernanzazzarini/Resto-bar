@@ -1,0 +1,224 @@
+@if (ticket(); as t) {
+  <!-- ===== Cuenta pedida: hay un ticket emitido ===== -->
+  <div class="cuenta">
+    <div class="cabeza">
+      <strong>Cuenta pedida</strong>
+      <span>Ticket N° {{ numero(t.numero) }} · {{ t.emitidoEn | date: 'HH:mm' }}</span>
+    </div>
+
+    <dl>
+      @if (t.descuento > 0) {
+        <div>
+          <dt>Subtotal</dt>
+          <dd>{{ t.subtotal | precio }}</dd>
+        </div>
+        <div>
+          <dt>Descuento</dt>
+          <dd>− {{ t.descuento | precio }}</dd>
+        </div>
+      }
+      <div>
+        <dt>Total</dt>
+        <dd>{{ t.total | precio }}</dd>
+      </div>
+      @for (p of t.pagos; track p.id) {
+        <div class="pago">
+          <dt>Pagó · {{ nombreMedio[p.medio] }}</dt>
+          <dd>{{ p.monto | precio }}</dd>
+        </div>
+      }
+      @if (t.pagado > 0) {
+        <div class="falta">
+          <dt>Falta cobrar</dt>
+          <dd>{{ t.restante | precio }}</dd>
+        </div>
+      }
+    </dl>
+
+    @if (puedeCobrar()) {
+      <div class="botones">
+        <button type="button" class="btn" [disabled]="trabajando()" (click)="abrirCobrar()">
+          Cobrar {{ t.restante | precio }}
+        </button>
+        <button type="button" class="btn-secundario" [disabled]="trabajando()" (click)="imprimir()">
+          Imprimir
+        </button>
+      </div>
+      @if (t.pagos.length === 0) {
+        <button type="button" class="link-peligro" (click)="abrirAnular()">
+          Anular ticket (para corregir la cuenta)
+        </button>
+      }
+    } @else {
+      <small class="ayuda">El encargado cobra la cuenta.</small>
+    }
+  </div>
+} @else if (puedeCobrar() && hayProductos()) {
+  <!-- ===== Sin ticket: el cliente todavía no pidió la cuenta ===== -->
+  <button type="button" class="btn-secundario ancho" (click)="abrirEmitir()">
+    Emitir ticket (pidieron la cuenta)
+  </button>
+}
+
+@if (error() && !ventana()) {
+  <p class="alerta-error">{{ error() }}</p>
+}
+
+<!-- ===== Ventana: emitir ticket ===== -->
+@if (ventana() === 'emitir') {
+  <div class="fondo-modal" (click)="ventana.set(null)">
+    <form class="modal" (click)="$event.stopPropagation()" (ngSubmit)="emitir()">
+      <h2>Emitir ticket · {{ titulo() }}</h2>
+      <p class="aviso">
+        Después de emitirlo, la cuenta queda bloqueada: no se pueden agregar productos.
+      </p>
+      @if (sinEnviar() > 0) {
+        <p class="alerta-error">
+          ⚠ Hay {{ sinEnviar() }} {{ sinEnviar() === 1 ? 'comida' : 'comidas' }} sin enviar a
+          cocina. Revisá con el mozo antes de emitir el ticket.
+        </p>
+      }
+      <dl>
+        <div>
+          <dt>Consumo</dt>
+          <dd>{{ orden().total | precio }}</dd>
+        </div>
+      </dl>
+      <label class="campo">
+        Descuento ($)
+        <input type="number" name="descuento" min="0" step="100" [(ngModel)]="descuento" />
+      </label>
+      <dl>
+        <div class="grande">
+          <dt>Total a cobrar</dt>
+          <dd>{{ totalConDescuento() | precio }}</dd>
+        </div>
+      </dl>
+      <label class="tilde">
+        <input type="checkbox" name="imprimir" [(ngModel)]="imprimirAlEmitir" />
+        Imprimir el ticket
+      </label>
+      @if (error()) {
+        <p class="alerta-error">{{ error() }}</p>
+      }
+      <div class="acciones">
+        <button type="button" class="btn-secundario" (click)="ventana.set(null)">Cancelar</button>
+        <button type="submit" class="btn" [disabled]="trabajando() || totalConDescuento() < 0">
+          Emitir ticket
+        </button>
+      </div>
+    </form>
+  </div>
+}
+
+<!-- ===== Ventana: cobrar ===== -->
+@if (ventana() === 'cobrar' && ticket(); as t) {
+  <div class="fondo-modal" (click)="ventana.set(null)">
+    <form class="modal ancho-cobro" (click)="$event.stopPropagation()" (ngSubmit)="cobrar()">
+      <h2>Cobrar · {{ titulo() }}</h2>
+      <dl>
+        <div class="grande">
+          <dt>A cobrar</dt>
+          <dd>{{ t.restante | precio }}</dd>
+        </div>
+      </dl>
+
+      <!-- Un renglón por medio de pago (para dividir la cuenta) -->
+      @for (fila of filas; track $index; let i = $index) {
+        <div class="fila-pago">
+          <select [name]="'medio' + i" [(ngModel)]="fila.medio">
+            @for (m of medios; track m[0]) {
+              <option [value]="m[0]">{{ m[1] }}</option>
+            }
+          </select>
+          <input
+            type="number"
+            min="0"
+            step="0.01"
+            [name]="'monto' + i"
+            [(ngModel)]="fila.monto"
+            aria-label="Monto"
+          />
+          @if (filas.length > 1) {
+            <button type="button" class="quitar" aria-label="Quitar" (click)="quitarFila(i)">
+              ✕
+            </button>
+          }
+        </div>
+      }
+      <button type="button" class="link" (click)="agregarFila()">+ Dividir con otro medio</button>
+
+      @if (falta() > 0) {
+        <p class="estado-suma">
+          Quedan {{ falta() | precio }} sin asignar (se cobra como pago parcial)
+        </p>
+      } @else if (falta() < 0) {
+        <p class="estado-suma error">
+          Te pasaste {{ -falta() | precio }}. Cargá solo lo que falta cobrar.
+        </p>
+      }
+
+      <!-- Vuelto: solo si hay efectivo -->
+      @if (efectivo() > 0) {
+        <label class="campo">
+          El cliente paga con (efectivo)
+          <input
+            type="number"
+            name="pagaCon"
+            min="0"
+            step="100"
+            placeholder="Ej: 20000"
+            [(ngModel)]="pagaCon"
+          />
+        </label>
+        @if (vuelto() > 0) {
+          <dl>
+            <div class="grande vuelto">
+              <dt>Vuelto</dt>
+              <dd>{{ vuelto() | precio }}</dd>
+            </div>
+          </dl>
+        }
+      }
+
+      @if (error()) {
+        <p class="alerta-error">{{ error() }}</p>
+      }
+      <div class="acciones">
+        <button type="button" class="btn-secundario" (click)="ventana.set(null)">Cancelar</button>
+        <button type="submit" class="btn" [disabled]="trabajando() || !cobroValido()">
+          {{ falta() === 0 ? 'Cobrar' : 'Registrar pago parcial' }} {{ suma() | precio }}
+        </button>
+      </div>
+    </form>
+  </div>
+}
+
+<!-- ===== Ventana: anular ticket ===== -->
+@if (ventana() === 'anular' && ticket(); as t) {
+  <div class="fondo-modal" (click)="ventana.set(null)">
+    <form class="modal" (click)="$event.stopPropagation()" (ngSubmit)="anular()">
+      <h2>Anular ticket N° {{ numero(t.numero) }}</h2>
+      <p>La cuenta vuelve a quedar abierta para corregirla. Después se emite un ticket nuevo.</p>
+      <label class="campo">
+        Motivo
+        <input
+          name="motivo"
+          required
+          maxlength="200"
+          placeholder="Ej: faltó cargar un postre"
+          [(ngModel)]="motivo"
+        />
+      </label>
+      @if (error()) {
+        <p class="alerta-error">{{ error() }}</p>
+      }
+      <div class="acciones">
+        <button type="button" class="btn-secundario" (click)="ventana.set(null)">Volver</button>
+        <button type="submit" class="btn-peligro" [disabled]="trabajando() || !motivo.trim()">
+          Anular ticket
+        </button>
+      </div>
+    </form>
+  </div>
+}

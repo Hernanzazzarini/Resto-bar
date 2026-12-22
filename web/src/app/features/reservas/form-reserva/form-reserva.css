@@ -1,0 +1,78 @@
+.ancha {
+  max-width: 560px;
+}
+
+.dos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.tres {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 0.8fr;
+  gap: 10px;
+}
+
+.mesas {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.etiqueta {
+  font-weight: 500;
+  color: var(--texto-suave);
+}
+
+.etiqueta small {
+  font-weight: 400;
+}
+
+.sin-mesas {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--error-fondo);
+  color: var(--error);
+}
+
+/* Mesas libres para elegir */
+.opciones {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: 8px;
+  max-height: 190px;
+  overflow-y: auto;
+}
+
+.opciones button {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px;
+  border: 2px solid #dbeafe;
+  border-radius: 10px;
+  background: #eff6ff;
+  color: #1e3a8a;
+  text-align: left;
+  cursor: pointer;
+}
+
+.opciones button small {
+  color: #3b5b9a;
+}
+
+.opciones button.elegida {
+  border-color: #1d4ed8;
+  background: #1d4ed8;
+  color: #ffffff;
+}
+
+.opciones button.elegida small {
+  color: #dbeafe;
+}
+
+.alerta-error {
+  margin: 0;
+}

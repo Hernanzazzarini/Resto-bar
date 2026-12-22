@@ -1,0 +1,189 @@
+<div class="pagina">
+  <header class="encabezado">
+    <div class="titulo">
+      <h1>Carta y precios</h1>
+      <span>
+        @if (esDueno) {
+          Productos, precios y categorías de la carta
+        } @else {
+          Marcá los productos que se acabaron
+        }
+      </span>
+    </div>
+    @if (esDueno) {
+      <div class="botones">
+        <button
+          type="button"
+          class="btn-secundario"
+          (click)="formCategoria.set({ categoria: null })"
+        >
+          + Categoría
+        </button>
+        <button
+          type="button"
+          class="btn"
+          [disabled]="carta.todasLasCategorias().length === 0"
+          (click)="formProducto.set({ producto: null })"
+        >
+          + Producto
+        </button>
+      </div>
+    }
+  </header>
+
+  <!-- Buscador y filtros -->
+  <div class="herramientas">
+    <input
+      type="search"
+      class="buscar"
+      placeholder="Buscar producto…"
+      [value]="busqueda()"
+      (input)="busqueda.set($any($event.target).value)"
+    />
+    <div class="filtros">
+      <button type="button" [class.activo]="filtro() === 'todas'" (click)="filtro.set('todas')">
+        Todas · {{ carta.productos().length }}
+      </button>
+      @for (c of carta.todasLasCategorias(); track c.id) {
+        <button
+          type="button"
+          [class.activo]="filtro() === c.id"
+          [class.oculta]="!c.activa"
+          (click)="filtro.set(c.id)"
+        >
+          {{ c.nombre }} · {{ cantidades().get(c.id) ?? 0 }}
+        </button>
+      }
+      @if (agotados() > 0) {
+        <button
+          type="button"
+          class="filtro-agotados"
+          [class.activo]="filtro() === 'agotados'"
+          (click)="filtro.set('agotados')"
+        >
+          Agotados · {{ agotados() }}
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (aviso()) {
+    <p class="aviso">✓ {{ aviso() }}</p>
+  }
+  @if (error()) {
+    <p class="alerta-error">{{ error() }}</p>
+  }
+
+  <!-- La carta, agrupada por categoría -->
+  @for (g of grupos(); track g.categoria.id) {
+    <section class="grupo" [class.inactiva]="!g.categoria.activa">
+      <div class="grupo-titulo">
+        <h2>{{ g.categoria.nombre }}</h2>
+        <span class="chip">{{ g.categoria.tipo === 'BEBIDA' ? '🥤 Bebida' : '🍔 Comida' }}</span>
+        @if (!g.categoria.activa) {
+          <span class="chip gris">Oculta en la carta</span>
+        }
+        @if (esDueno) {
+          <button
+            type="button"
+            class="link"
+            (click)="formCategoria.set({ categoria: g.categoria })"
+          >
+            Editar categoría
+          </button>
+        }
+      </div>
+
+      <div class="lista">
+        @for (p of g.productos; track p.id) {
+          <div class="producto" [class.agotado]="!p.disponible">
+            <!-- Miniatura de la foto (o un cuadro vacío) -->
+            <div class="miniatura">
+              @if (p.imagenUrl) {
+                <!-- Si la foto no carga, se oculta y queda el cuadro vacío -->
+                <img
+                  [src]="p.imagenUrl"
+                  alt=""
+                  loading="lazy"
+                  (error)="$any($event.target).hidden = true"
+                />
+              }
+            </div>
+            <div class="datos">
+              <strong>{{ p.nombre }}</strong>
+              @if (p.descripcion) {
+                <span class="descripcion">{{ p.descripcion }}</span>
+              }
+              <span class="etiquetas">
+                <span class="chip">{{ p.vaACocina ? '👨‍🍳 Cocina' : '🍹 Barra' }}</span>
+              </span>
+            </div>
+
+            <span class="precio">{{ p.precio | precio }}</span>
+
+            <!-- Interruptor disponible / agotado -->
+            <button
+              type="button"
+              class="interruptor"
+              role="switch"
+              [attr.aria-checked]="p.disponible"
+              [attr.aria-label]="'Disponible: ' + p.nombre"
+              (click)="cambiarDisponibilidad(p)"
+            >
+              <span class="pista"><span class="bolita"></span></span>
+              {{ p.disponible ? 'Disponible' : 'Agotado' }}
+            </button>
+
+            @if (esDueno) {
+              <button type="button" class="link" (click)="formProducto.set({ producto: p })">
+                Editar
+              </button>
+            }
+          </div>
+        } @empty {
+          <p class="vacia">
+            Esta categoría no tiene productos.
+            @if (esDueno) {
+              <button
+                type="button"
+                class="link"
+                (click)="filtro.set(g.categoria.id); formProducto.set({ producto: null })"
+              >
+                Agregar uno
+              </button>
+            }
+          </p>
+        }
+      </div>
+    </section>
+  } @empty {
+    <p class="vacio">
+      @if (cargando()) {
+        Cargando la carta…
+      } @else if (busqueda()) {
+        No hay productos que coincidan con "{{ busqueda() }}".
+      } @else {
+        Todavía no hay productos. Empezá creando una categoría.
+      }
+    </p>
+  }
+</div>
+
+<!-- Ventana: categoría nueva o editar -->
+@if (formCategoria(); as f) {
+  <app-form-categoria
+    [categoria]="f.categoria"
+    (guardada)="alGuardarCategoria($event)"
+    (cerrar)="formCategoria.set(null)"
+  />
+}
+
+<!-- Ventana: producto nuevo o editar -->
+@if (formProducto(); as f) {
+  <app-form-producto
+    [producto]="f.producto"
+    [categoriaInicial]="categoriaFiltrada()"
+    (guardado)="alGuardarProducto($event)"
+    (cerrar)="formProducto.set(null)"
+  />
+}

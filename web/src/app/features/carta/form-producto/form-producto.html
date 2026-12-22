@@ -1,0 +1,118 @@
+<div class="fondo-modal" (click)="cerrar.emit()">
+  <form class="modal ancha" (click)="$event.stopPropagation()" (ngSubmit)="guardar()">
+    <h2>{{ producto() ? 'Editar producto' : 'Nuevo producto' }}</h2>
+
+    <label class="campo">
+      Nombre
+      <input
+        name="nombre"
+        required
+        maxlength="120"
+        placeholder="Ej: Hamburguesa completa"
+        [(ngModel)]="nombre"
+      />
+    </label>
+
+    <div class="dos">
+      <label class="campo">
+        Categoría
+        <select
+          name="categoria"
+          required
+          [ngModel]="categoriaId()"
+          (ngModelChange)="elegirCategoria($event)"
+        >
+          @for (c of carta.todasLasCategorias(); track c.id) {
+            <option [ngValue]="c.id">{{ c.nombre }}{{ c.activa ? '' : ' (oculta)' }}</option>
+          }
+        </select>
+      </label>
+      <label class="campo">
+        Precio ($)
+        <input
+          name="precio"
+          type="number"
+          min="0"
+          step="0.01"
+          required
+          placeholder="Ej: 9800"
+          [(ngModel)]="precio"
+        />
+      </label>
+    </div>
+
+    <label class="campo">
+      Descripción (opcional)
+      <textarea
+        name="descripcion"
+        rows="2"
+        maxlength="500"
+        placeholder="Ej: Doble carne, cheddar, panceta y papas"
+        [(ngModel)]="descripcion"
+      ></textarea>
+      <span class="ayuda">Se ve en la carta del QR.</span>
+    </label>
+
+    <!-- Foto: se elige un archivo de la compu y se ve antes de guardar -->
+    <div class="campo">
+      Foto (opcional)
+      <div class="foto">
+        <div class="cuadro">
+          @if (vistaPrevia() && !fotoRota()) {
+            <img [src]="vistaPrevia()" alt="Foto del producto" (error)="fotoRota.set(true)" />
+          } @else if (fotoRota()) {
+            <span class="sin-foto rota">⚠️<small>No se pudo ver la foto guardada</small></span>
+          } @else {
+            <span class="sin-foto">📷<small>Sin foto</small></span>
+          }
+        </div>
+        <div class="foto-acciones">
+          <!-- El input de archivo queda oculto: se abre al tocar el botón (es un label) -->
+          <label class="btn-secundario elegir">
+            {{ vistaPrevia() || fotoRota() ? 'Cambiar foto' : 'Elegir foto' }}
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              (change)="elegirFoto($event)"
+            />
+          </label>
+          @if (vistaPrevia() || fotoRota()) {
+            <button type="button" class="link peligro" (click)="quitar()">Quitar foto</button>
+          }
+          <span class="ayuda">JPG, PNG o WEBP, hasta 3 MB. Se ve en la carta del QR.</span>
+          @if (errorFoto()) {
+            <span class="error-foto">{{ errorFoto() }}</span>
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="casillas">
+      <label class="casilla">
+        <input type="checkbox" name="vaACocina" [(ngModel)]="vaACocina" />
+        <span>
+          Se prepara en cocina
+          <small>Aparece en la pantalla de cocina al enviar el pedido.</small>
+        </span>
+      </label>
+      <label class="casilla">
+        <input type="checkbox" name="disponible" [(ngModel)]="disponible" />
+        <span>
+          Disponible
+          <small>Si no está disponible, no se puede pedir ni aparece en el QR.</small>
+        </span>
+      </label>
+    </div>
+
+    @if (error()) {
+      <p class="alerta-error">{{ error() }}</p>
+    }
+
+    <div class="acciones">
+      <button type="button" class="btn-secundario" (click)="cerrar.emit()">Cancelar</button>
+      <button type="submit" class="btn" [disabled]="!valido() || guardando()">
+        {{ guardando() ? 'Guardando…' : 'Guardar producto' }}
+      </button>
+    </div>
+  </form>
+</div>

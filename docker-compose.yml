@@ -1,0 +1,28 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: restobar-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: restobar
+      POSTGRES_PASSWORD: restobar123
+      POSTGRES_DB: restobar
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: restobar-pgadmin
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@restobar.com
+      PGADMIN_DEFAULT_PASSWORD: admin123
+    ports:
+      - "5050:80"
+    depends_on:
+      - postgres
+
+volumes:
+  pgdata:

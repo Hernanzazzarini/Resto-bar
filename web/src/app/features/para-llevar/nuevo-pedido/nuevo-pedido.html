@@ -1,0 +1,84 @@
+<aside class="panel">
+  <div class="cabecera">
+    <h2>Nuevo pedido</h2>
+    <button type="button" class="cerrar" aria-label="Cerrar" (click)="cerrar.emit()">✕</button>
+  </div>
+
+  @if (!turno.abierto()) {
+    <p class="alerta-error">
+      No hay un turno abierto: abrilo desde Salón o Caja para cargar pedidos.
+    </p>
+  }
+
+  <form class="formulario" (ngSubmit)="guardar()">
+    <div class="dos">
+      <label class="campo">
+        Nombre
+        <input name="nombre" required maxlength="80" [(ngModel)]="nombre" />
+      </label>
+      <label class="campo">
+        Apellido
+        <input name="apellido" required maxlength="80" [(ngModel)]="apellido" />
+      </label>
+    </div>
+    <div class="dos">
+      <label class="campo">
+        Teléfono (opcional)
+        <input name="telefono" type="tel" maxlength="30" [(ngModel)]="telefono" />
+      </label>
+      <label class="campo">
+        Retira a las
+        <input name="hora" type="time" required [(ngModel)]="hora" />
+      </label>
+    </div>
+    @if (horaPasada()) {
+      <small class="aviso">Ojo: esa hora ya pasó.</small>
+    }
+
+    <app-buscador-productos (elegir)="agregar($event)" />
+
+    @if (renglones().length === 0) {
+      <p class="vacio">Buscá en la carta y tocá los productos que pidió.</p>
+    } @else {
+      <ul class="renglones">
+        @for (r of renglones(); track r.producto.id + r.notas) {
+          <li>
+            <div class="fila">
+              <div class="cantidad">
+                <button type="button" aria-label="Restar" (click)="cambiarCantidad(r, -1)">
+                  −
+                </button>
+                <span>{{ r.cantidad }}</span>
+                <button type="button" aria-label="Sumar" (click)="cambiarCantidad(r, 1)">+</button>
+              </div>
+              <span class="nombre">{{ r.producto.nombre }}</span>
+              <span class="subtotal">{{ r.producto.precio * r.cantidad | precio }}</span>
+            </div>
+            @if (r.producto.vaACocina) {
+              <input
+                class="nota"
+                placeholder="Nota para cocina (ej: sin cebolla)"
+                maxlength="200"
+                [value]="r.notas"
+                (change)="cambiarNota(r, $any($event.target).value)"
+              />
+            }
+          </li>
+        }
+      </ul>
+    }
+
+    <div class="total">
+      <span>Total</span>
+      <strong>{{ total() | precio }}</strong>
+    </div>
+
+    @if (error()) {
+      <p class="alerta-error">{{ error() }}</p>
+    }
+
+    <button type="submit" class="btn" [disabled]="!valido() || guardando() || !turno.abierto()">
+      {{ guardando() ? 'Guardando…' : 'Cargar pedido y mandar a cocina' }}
+    </button>
+  </form>
+</aside>

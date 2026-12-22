@@ -1,0 +1,366 @@
+<div class="pagina">
+  <header class="encabezado">
+    <div class="titulo">
+      <h1>Caja y ventas</h1>
+      <span>Turno, arqueo de caja y ventas del día</span>
+    </div>
+  </header>
+
+  @if (error()) {
+    <p class="alerta-error">{{ error() }}</p>
+  }
+
+  <!-- Resultado del último cierre (sobrante / faltante) -->
+  @if (ultimoCierre(); as c) {
+    <div
+      class="cierre"
+      [class.falta]="(c.diferencia ?? 0) < 0"
+      [class.sobra]="(c.diferencia ?? 0) > 0"
+    >
+      <strong>Turno cerrado.</strong>
+      @if (c.diferencia === 0) {
+        La caja cuadró justo.
+      } @else if ((c.diferencia ?? 0) < 0) {
+        Faltan {{ -(c.diferencia ?? 0) | precio }} en la caja.
+      } @else {
+        Sobran {{ c.diferencia | precio }} en la caja.
+      }
+      <button type="button" class="cerrar" aria-label="Cerrar" (click)="ultimoCierre.set(null)">
+        ✕
+      </button>
+    </div>
+  }
+
+  <!-- ==================== TURNO ACTUAL ==================== -->
+  <section class="tarjeta">
+    @if (turnoService.turno(); as t) {
+      <div class="cabeza">
+        <div>
+          <h2>Turno abierto</h2>
+          <span class="sub">
+            Desde el {{ t.abiertoEn | date: 'dd/MM HH:mm' }}
+            @if (t.abiertoPor) {
+              · abrió {{ t.abiertoPor.nombre }}
+            }
+          </span>
+        </div>
+        <button type="button" class="btn" (click)="abrirVentana('cerrar')">Cerrar turno</button>
+      </div>
+
+      @if (arqueo(); as a) {
+        <div class="numeros">
+          <div>
+            <span>Caja inicial</span>
+            <strong>{{ a.caja.montoInicial | precio }}</strong>
+          </div>
+          <div>
+            <span>Efectivo cobrado</span>
+            <strong>{{ a.caja.efectivoCobrado | precio }}</strong>
+          </div>
+          <div class="destacado">
+            <span>Efectivo que debería haber</span>
+            <strong>{{ a.caja.efectivoEsperado | precio }}</strong>
+          </div>
+          <div>
+            <span>Total cobrado en el turno</span>
+            <strong>{{ a.totalCobrado | precio }}</strong>
+          </div>
+        </div>
+
+        @if (mediosTurno().length) {
+          <ul class="barras">
+            @for (m of mediosTurno(); track m.clave) {
+              <li>
+                <span class="nombre">{{ nombreMedio(m.clave) }}</span>
+                <span class="barra"><i [style.width.%]="m.porcentaje"></i></span>
+                <span class="monto">{{ m.total | precio }}</span>
+              </li>
+            }
+          </ul>
+        }
+      }
+    } @else if (!cargando()) {
+      <div class="cabeza">
+        <div>
+          <h2>No hay un turno abierto</h2>
+          <span class="sub">Para abrir mesas y cobrar, primero abrí el turno.</span>
+        </div>
+        <button type="button" class="btn" (click)="abrirVentana('abrir')">Abrir turno</button>
+      </div>
+    }
+  </section>
+
+  <!-- ==================== VENTAS DEL DÍA ==================== -->
+  <section class="tarjeta">
+    <div class="cabeza">
+      <div>
+        <h2>Ventas del día</h2>
+        <span class="sub">Tickets cobrados ese día</span>
+      </div>
+      <div class="fecha">
+        <input
+          type="date"
+          aria-label="Fecha"
+          [max]="hoy"
+          [value]="fecha()"
+          (change)="cambiarFecha($any($event.target).value)"
+        />
+        @if (fecha() !== hoy) {
+          <button type="button" class="btn-secundario" (click)="cambiarFecha(hoy)">Hoy</button>
+        }
+      </div>
+    </div>
+
+    @if (ventas(); as v) {
+      <div class="numeros">
+        <div class="destacado">
+          <span>Total vendido</span>
+          <strong>{{ v.total | precio }}</strong>
+        </div>
+        <div>
+          <span>Tickets</span>
+          <strong>{{ v.cantidadTickets }}</strong>
+        </div>
+        <div>
+          <span>Ticket promedio</span>
+          <strong>{{ v.ticketPromedio | precio }}</strong>
+        </div>
+        <div>
+          <span>Descuentos</span>
+          <strong>{{ v.descuentos | precio }}</strong>
+        </div>
+        <div>
+          <span>Tickets anulados</span>
+          <strong>{{ v.anulados }}</strong>
+        </div>
+      </div>
+
+      @if (v.cantidadTickets === 0) {
+        <p class="vacio">No hay ventas cobradas ese día.</p>
+      } @else {
+        <div class="dos-columnas">
+          <div>
+            <h3>Por medio de pago</h3>
+            <ul class="barras">
+              @for (m of medios(); track m.clave) {
+                <li>
+                  <span class="nombre">{{ nombreMedio(m.clave) }}</span>
+                  <span class="barra"><i [style.width.%]="m.porcentaje"></i></span>
+                  <span class="monto">{{ m.total | precio }} · {{ m.porcentaje }}%</span>
+                </li>
+              }
+            </ul>
+          </div>
+          <div>
+            <h3>Cobrado por</h3>
+            <ul class="lista">
+              @for (u of v.porUsuario; track u.clave) {
+                <li>
+                  <span>{{ u.clave }}</span>
+                  <strong>{{ u.total | precio }}</strong>
+                </li>
+              }
+            </ul>
+          </div>
+        </div>
+
+        <h3>Tickets</h3>
+        <div class="tabla">
+          <table>
+            <thead>
+              <tr>
+                <th>N°</th>
+                <th>Hora</th>
+                <th>Dónde</th>
+                <th>Atendió</th>
+                <th>Pagos</th>
+                <th class="derecha">Total</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (t of v.tickets; track t.id) {
+                <tr>
+                  <td class="mono">{{ numero(t.numero) }}</td>
+                  <td>{{ t.pagadoEn | date: 'HH:mm' }}</td>
+                  <td>{{ t.donde }}</td>
+                  <td>{{ t.atendio }}</td>
+                  <td class="pagos">
+                    @for (p of t.pagos; track $index) {
+                      <span>{{ nombreMedio(p.medio) }} {{ p.monto | precio }}</span>
+                    }
+                  </td>
+                  <td class="derecha">
+                    <strong>{{ t.total | precio }}</strong>
+                  </td>
+                  <td class="acciones-ticket">
+                    <button type="button" (click)="reimprimir(t)">Reimprimir</button>
+                    @if (esDueno()) {
+                      <button type="button" class="peligro" (click)="pedirAnulacion(t)">
+                        Anular
+                      </button>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    } @else if (cargando()) {
+      <p class="vacio">Cargando…</p>
+    }
+  </section>
+
+  <!-- ==================== TURNOS ANTERIORES ==================== -->
+  @if (historial().length) {
+    <section class="tarjeta">
+      <h2>Turnos anteriores</h2>
+      <div class="tabla">
+        <table>
+          <thead>
+            <tr>
+              <th>Turno</th>
+              <th>Abrió</th>
+              <th>Cerró</th>
+              <th class="derecha">Esperado</th>
+              <th class="derecha">Contado</th>
+              <th class="derecha">Diferencia</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (t of historial(); track t.id) {
+              <tr>
+                <td>
+                  #{{ t.id }}
+                  <small
+                    >{{ t.abiertoEn | date: 'dd/MM HH:mm' }} →
+                    {{ t.cerradoEn | date: 'dd/MM HH:mm' }}</small
+                  >
+                </td>
+                <td>{{ t.abiertoPor?.nombre }}</td>
+                <td>{{ t.cerradoPor?.nombre }}</td>
+                <td class="derecha">{{ t.efectivoEsperado | precio }}</td>
+                <td class="derecha">{{ t.efectivoDeclarado | precio }}</td>
+                <td
+                  class="derecha diferencia"
+                  [class.falta]="(t.diferencia ?? 0) < 0"
+                  [class.sobra]="(t.diferencia ?? 0) > 0"
+                  [title]="t.observaciones ?? ''"
+                >
+                  {{ t.diferencia === 0 ? 'Justo' : (t.diferencia | precio) }}
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
+</div>
+
+<!-- ===== Ventana: abrir turno ===== -->
+@if (ventana() === 'abrir') {
+  <div class="fondo-modal" (click)="ventana.set(null)">
+    <form class="modal" (click)="$event.stopPropagation()" (ngSubmit)="abrirTurno()">
+      <h2>Abrir turno</h2>
+      <label class="campo">
+        Efectivo en caja al empezar
+        <input type="number" name="monto" min="0" step="100" [(ngModel)]="montoInicial" />
+      </label>
+      @if (errorVentana()) {
+        <p class="alerta-error">{{ errorVentana() }}</p>
+      }
+      <div class="acciones">
+        <button type="button" class="btn-secundario" (click)="ventana.set(null)">Cancelar</button>
+        <button type="submit" class="btn" [disabled]="trabajando()">Abrir turno</button>
+      </div>
+    </form>
+  </div>
+}
+
+<!-- ===== Ventana: cerrar turno (arqueo) ===== -->
+@if (ventana() === 'cerrar' && arqueo(); as a) {
+  <div class="fondo-modal" (click)="ventana.set(null)">
+    <form class="modal" (click)="$event.stopPropagation()" (ngSubmit)="cerrarTurno()">
+      <h2>Cerrar turno</h2>
+      <p class="explicacion">
+        Contá el efectivo de la caja. Debería haber
+        <strong>{{ a.caja.efectivoEsperado | precio }}</strong>
+        ({{ a.caja.montoInicial | precio }} de caja inicial +
+        {{ a.caja.efectivoCobrado | precio }} cobrados en efectivo).
+      </p>
+      <label class="campo">
+        Efectivo contado
+        <input
+          type="number"
+          name="contado"
+          min="0"
+          step="100"
+          required
+          [(ngModel)]="efectivoContado"
+        />
+      </label>
+
+      <!-- Se ve antes de confirmar: cuadra, sobra o falta -->
+      @if (diferenciaPrevia(); as d) {
+        <p class="previa" [class.falta]="d < 0" [class.sobra]="d > 0">
+          {{ d < 0 ? 'Faltan' : 'Sobran' }} {{ abs(d) | precio }}
+        </p>
+      } @else if (diferenciaPrevia() === 0) {
+        <p class="previa justo">✓ La caja cuadra justo</p>
+      }
+
+      <label class="campo">
+        Observaciones (opcional)
+        <input
+          name="obs"
+          maxlength="500"
+          placeholder="Ej: faltó cambio de $500"
+          [(ngModel)]="observaciones"
+        />
+      </label>
+      @if (errorVentana()) {
+        <p class="alerta-error">{{ errorVentana() }}</p>
+      }
+      <div class="acciones">
+        <button type="button" class="btn-secundario" (click)="ventana.set(null)">Cancelar</button>
+        <button type="submit" class="btn" [disabled]="trabajando() || efectivoContado === null">
+          Cerrar turno
+        </button>
+      </div>
+    </form>
+  </div>
+}
+
+<!-- ===== Ventana: anular ticket cobrado (solo dueño) ===== -->
+@if (ventana() === 'anular' && ticketAnular; as t) {
+  <div class="fondo-modal" (click)="ventana.set(null)">
+    <form class="modal" (click)="$event.stopPropagation()" (ngSubmit)="anularTicket()">
+      <h2>Anular ticket N° {{ numero(t.numero) }}</h2>
+      <p>
+        {{ t.donde }} · <strong>{{ t.total | precio }}</strong>. Deja de contar en las ventas. La
+        mesa no se reabre.
+      </p>
+      <label class="campo">
+        Motivo
+        <input
+          name="motivo"
+          required
+          maxlength="200"
+          placeholder="Ej: se cobró dos veces"
+          [(ngModel)]="motivo"
+        />
+      </label>
+      @if (errorVentana()) {
+        <p class="alerta-error">{{ errorVentana() }}</p>
+      }
+      <div class="acciones">
+        <button type="button" class="btn-secundario" (click)="ventana.set(null)">Volver</button>
+        <button type="submit" class="btn-peligro" [disabled]="trabajando() || !motivo.trim()">
+          Anular ticket
+        </button>
+      </div>
+    </form>
+  </div>
+}

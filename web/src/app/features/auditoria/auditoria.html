@@ -1,0 +1,192 @@
+<div class="pagina">
+  <header class="encabezado">
+    <div class="titulo">
+      <h1>Auditoría</h1>
+      <span>Todo lo importante que se hizo en el sistema: quién, cuándo y qué cambió.</span>
+    </div>
+  </header>
+
+  <!-- ===== Día ===== -->
+  <div class="dia">
+    <button type="button" class="flecha" aria-label="Día anterior" (click)="moverDia(-1)">‹</button>
+    <input
+      type="date"
+      aria-label="Día"
+      [max]="hoy"
+      [value]="fecha()"
+      (change)="cambiarDia($any($event.target).value)"
+    />
+    <button
+      type="button"
+      class="flecha"
+      aria-label="Día siguiente"
+      [disabled]="fecha() >= hoy"
+      (click)="moverDia(1)"
+    >
+      ›
+    </button>
+    @if (fecha() !== hoy) {
+      <button type="button" class="btn-secundario" (click)="cambiarDia(hoy)">Hoy</button>
+    }
+    <span class="resumen">
+      {{ registros().length }} {{ registros().length === 1 ? 'registro' : 'registros' }}
+      @if (alertas() > 0) {
+        · <strong class="rojo">⚠ {{ alertas() }} para revisar</strong>
+      }
+    </span>
+  </div>
+
+  <!-- ===== Filtros ===== -->
+  <div class="filtros">
+    <div class="grupos">
+      <button type="button" [class.activo]="grupo() === 'todos'" (click)="grupo.set('todos')">
+        Todo
+      </button>
+      @for (g of grupos; track g) {
+        @if (porGrupo().get(g); as cantidad) {
+          <button type="button" [class.activo]="grupo() === g" (click)="grupo.set(g)">
+            {{ nombreGrupo[g] }} · {{ cantidad }}
+          </button>
+        }
+      }
+    </div>
+
+    <div class="fila-filtros">
+      <input
+        type="search"
+        class="buscar"
+        placeholder="Buscar… (ej: anuló, flan, mesa 4)"
+        [value]="busqueda()"
+        (input)="busqueda.set($any($event.target).value)"
+      />
+      <select
+        aria-label="Usuario"
+        [value]="usuario()"
+        (change)="usuario.set($any($event.target).value)"
+      >
+        <option value="">Todos los usuarios</option>
+        @for (u of usuarios(); track u) {
+          <option [value]="u">{{ u }}</option>
+        }
+      </select>
+      <label class="casilla">
+        <input
+          type="checkbox"
+          [checked]="soloAlertas()"
+          (change)="soloAlertas.set(!soloAlertas())"
+        />
+        Solo lo que hay que revisar
+      </label>
+      @if (hayFiltros()) {
+        <button type="button" class="link" (click)="limpiarFiltros()">Limpiar filtros</button>
+      }
+    </div>
+  </div>
+
+  @if (error()) {
+    <p class="alerta-error">{{ error() }}</p>
+  }
+  @if (registros().length >= limite) {
+    <p class="nota">Se muestran los últimos {{ limite }} registros del día.</p>
+  }
+
+  <!-- ===== Lista ===== -->
+  <section class="lista">
+    @for (f of visibles(); track f.registro.id) {
+      <article
+        class="registro"
+        [class.alerta]="f.alerta"
+        [class.abierto]="abiertos().has(f.registro.id)"
+      >
+        <!-- Línea principal: se toca para ver el detalle -->
+        <button type="button" class="linea" (click)="alternar(f.registro.id)">
+          <span class="hora">{{ f.registro.creadoEn | date: 'HH:mm' }}</span>
+          <span class="texto">
+            <span class="frase">
+              @if (f.alerta) {
+                <span class="marca" aria-label="Para revisar">⚠</span>
+              }
+              <strong>{{ f.registro.usuarioNombre ?? 'Sistema' }}</strong> · {{ f.frase }}
+            </span>
+            @if (f.motivo) {
+              <span class="motivo">“{{ f.motivo }}”</span>
+            }
+          </span>
+          <span class="flechita">{{ abiertos().has(f.registro.id) ? '▴' : '▾' }}</span>
+        </button>
+
+        <!-- Detalle -->
+        @if (abiertos().has(f.registro.id)) {
+          <div class="detalle">
+            @if (cambios(f.registro); as lista) {
+              @if (lista.length > 0) {
+                <h3>Qué cambió</h3>
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Dato</th>
+                      <th>Antes</th>
+                      <th>Después</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (c of lista; track c.campo) {
+                      <tr>
+                        <td>{{ c.campo }}</td>
+                        <td class="antes">{{ c.antes }}</td>
+                        <td class="despues">{{ c.despues }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              } @else if (datosEnviados(f.registro).length > 0) {
+                <h3>Datos cargados</h3>
+                <table>
+                  <tbody>
+                    @for (d of datosEnviados(f.registro); track d.campo) {
+                      <tr>
+                        <td>{{ d.campo }}</td>
+                        <td>{{ d.valor }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              }
+            }
+
+            <p class="meta">
+              {{ nombreAccion(f.registro.accion) }} ·
+              {{ f.registro.creadoEn | date: 'dd/MM/yyyy HH:mm:ss' }}
+              @if (f.registro.turnoId) {
+                · Turno {{ f.registro.turnoId }}
+              }
+              · <code>{{ f.registro.ruta }}</code>
+            </p>
+
+            <!-- Todo el registro tal cual lo guardó la API -->
+            <details>
+              <summary>Ver datos técnicos completos</summary>
+              <pre>{{
+                json({
+                  antes: f.registro.antes,
+                  despues: f.registro.despues,
+                  datos: f.registro.datos,
+                })
+              }}</pre>
+            </details>
+          </div>
+        }
+      </article>
+    } @empty {
+      <p class="vacio">
+        @if (cargando()) {
+          Cargando…
+        } @else if (hayFiltros()) {
+          Ningún registro coincide con los filtros.
+        } @else {
+          No hay registros para este día.
+        }
+      </p>
+    }
+  </section>
+</div>

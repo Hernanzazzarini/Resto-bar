@@ -1,0 +1,294 @@
+.pagina {
+  padding: 24px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.titulo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.titulo h1 {
+  font-size: 28px;
+}
+
+.titulo span,
+.sub {
+  color: var(--texto-suave);
+}
+
+.alerta-error {
+  margin: 0;
+}
+
+/* ---------- Tarjetas ---------- */
+.tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+  border: 1px solid var(--borde);
+  border-radius: 16px;
+  background: var(--superficie);
+}
+
+.tarjeta h2 {
+  font-size: 20px;
+}
+
+.tarjeta h3 {
+  margin: 0;
+  font-family: var(--fuente);
+  font-size: 14px;
+  color: var(--texto-suave);
+}
+
+.cabeza {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cabeza > div:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.vacio {
+  margin: 0;
+  padding: 18px;
+  border-radius: 10px;
+  background: var(--fondo);
+  color: var(--texto-suave);
+  text-align: center;
+}
+
+/* ---------- Números grandes ---------- */
+.numeros {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+}
+
+.numeros > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--fondo);
+}
+
+.numeros span {
+  font-size: 13px;
+  color: var(--texto-suave);
+}
+
+.numeros strong {
+  font-family: var(--fuente-titulos);
+  font-size: 22px;
+}
+
+.numeros .destacado {
+  background: #fffbeb;
+  box-shadow: inset 0 0 0 1px #fcd34d;
+}
+
+/* ---------- Barras por medio de pago ---------- */
+.barras,
+.lista {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.barras li {
+  display: grid;
+  grid-template-columns: 120px 1fr auto;
+  align-items: center;
+  gap: 12px;
+}
+
+.barra {
+  height: 10px;
+  border-radius: 99px;
+  background: var(--fondo);
+  overflow: hidden;
+}
+
+.barra i {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: var(--acento);
+}
+
+.monto {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.lista li {
+  display: flex;
+  justify-content: space-between;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--borde);
+}
+
+.dos-columnas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 24px;
+}
+
+.fecha {
+  display: flex;
+  gap: 8px;
+}
+
+.fecha input {
+  padding: 9px 12px;
+  border: 1px solid #d6d3d1;
+  border-radius: 10px;
+}
+
+.fecha .btn-secundario {
+  padding: 9px 14px;
+}
+
+/* ---------- Tablas ---------- */
+.tabla {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--borde);
+  color: var(--texto-suave);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+td {
+  padding: 10px;
+  border-bottom: 1px solid var(--borde);
+  vertical-align: top;
+}
+
+td small {
+  display: block;
+  color: var(--texto-suave);
+}
+
+.derecha {
+  text-align: right;
+}
+
+.mono {
+  font-family: ui-monospace, monospace;
+  font-size: 13px;
+}
+
+.pagos span {
+  display: block;
+  font-size: 13px;
+}
+
+.acciones-ticket {
+  white-space: nowrap;
+}
+
+.acciones-ticket button {
+  margin-left: 10px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--acento-oscuro);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.acciones-ticket .peligro {
+  color: var(--error);
+}
+
+.diferencia {
+  font-weight: 700;
+}
+
+/* Verde si sobra o cuadra, rojo si falta */
+.falta {
+  color: var(--error);
+}
+
+.sobra {
+  color: var(--ok);
+}
+
+/* ---------- Resultado del cierre ---------- */
+.cierre {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border: 1px solid #86efac;
+  border-radius: 12px;
+  background: #f0fdf4;
+  color: #14532d;
+}
+
+.cierre.falta {
+  border-color: #fca5a5;
+  background: var(--error-fondo);
+  color: var(--error);
+}
+
+.cierre .cerrar {
+  margin-left: auto;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+/* ---------- Ventanas ---------- */
+.explicacion {
+  margin: 0;
+  color: var(--texto-suave);
+}
+
+.previa {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.previa.falta {
+  background: var(--error-fondo);
+}
+
+.previa.sobra,
+.previa.justo {
+  background: var(--ok-fondo);
+  color: var(--ok);
+}

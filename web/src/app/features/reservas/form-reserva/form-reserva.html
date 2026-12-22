@@ -1,0 +1,99 @@
+<div class="fondo-modal" (click)="cerrar.emit()">
+  <form class="modal ancha" (click)="$event.stopPropagation()" (ngSubmit)="guardar()">
+    <h2>{{ reserva() ? 'Editar reserva' : 'Nueva reserva' }}</h2>
+
+    <div class="dos">
+      <label class="campo">
+        Nombre
+        <input name="nombre" required maxlength="80" [(ngModel)]="nombre" />
+      </label>
+      <label class="campo">
+        Apellido
+        <input name="apellido" required maxlength="80" [(ngModel)]="apellido" />
+      </label>
+    </div>
+
+    <label class="campo">
+      Teléfono (opcional)
+      <input name="telefono" type="tel" maxlength="30" [(ngModel)]="telefono" />
+    </label>
+
+    <!-- Al cambiar cualquiera de estos tres, se vuelven a buscar las mesas libres -->
+    <div class="tres">
+      <label class="campo">
+        Día
+        <input
+          name="fecha"
+          type="date"
+          required
+          [min]="hoy"
+          [(ngModel)]="fecha"
+          (ngModelChange)="buscarMesas()"
+        />
+      </label>
+      <label class="campo">
+        Hora
+        <input
+          name="hora"
+          type="time"
+          required
+          [(ngModel)]="hora"
+          (ngModelChange)="buscarMesas()"
+        />
+      </label>
+      <label class="campo">
+        Personas
+        <input
+          name="personas"
+          type="number"
+          min="1"
+          max="50"
+          required
+          [(ngModel)]="personas"
+          (ngModelChange)="buscarMesas()"
+        />
+      </label>
+    </div>
+
+    <div class="mesas">
+      <span class="etiqueta">
+        Mesa
+        @if (buscando()) {
+          <small>· buscando mesas libres…</small>
+        }
+      </span>
+      @if (mesas().length === 0 && !buscando()) {
+        <p class="sin-mesas">No hay mesas libres para {{ personas }} personas a esa hora.</p>
+      }
+      <div class="opciones">
+        @for (m of mesas(); track m.id) {
+          <button type="button" [class.elegida]="mesaId() === m.id" (click)="mesaId.set(m.id)">
+            <strong>Mesa {{ m.numero }}</strong>
+            <small>{{ m.capacidad }} pers · {{ m.zona }}</small>
+          </button>
+        }
+      </div>
+    </div>
+
+    <label class="campo">
+      Notas (opcional)
+      <input
+        name="notas"
+        maxlength="300"
+        placeholder="Ej: cumpleaños, traen torta"
+        [(ngModel)]="notas"
+      />
+    </label>
+
+    @if (error()) {
+      <p class="alerta-error">{{ error() }}</p>
+    }
+
+    <div class="acciones">
+      <button type="button" class="btn-secundario" (click)="cerrar.emit()">Cancelar</button>
+      <button type="submit" class="btn" [disabled]="!valido() || guardando()">
+        {{ guardando() ? 'Guardando…' : 'Guardar reserva' }}
+      </button>
+    </div>
+  </form>
+</div>

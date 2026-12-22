@@ -1,0 +1,92 @@
+<div class="pagina">
+  <header class="encabezado">
+    <div class="titulo">
+      <h1>Cocina</h1>
+      <span>Pedidos por orden de llegada · se actualiza solo</span>
+    </div>
+
+    <!-- Los navegadores piden un toque antes de permitir sonido -->
+    @if (conSonido()) {
+      <span class="sonido activo">🔔 Sonido activado</span>
+    } @else {
+      <button type="button" class="sonido" (click)="activarSonido()">🔕 Activar sonido</button>
+    }
+
+    <span class="reloj">{{ ahora() | date: 'HH:mm' }}</span>
+  </header>
+
+  @if (error()) {
+    <p class="alerta-error">{{ error() }}</p>
+  }
+
+  <div class="columnas">
+    @for (col of columnas(); track col.estado) {
+      <section class="columna">
+        <div class="cabecera-columna">
+          <i class="punto" [class]="col.estado.toLowerCase()"></i>
+          <h2>{{ col.titulo }}</h2>
+          <span class="cantidad">{{ col.comandas.length }}</span>
+        </div>
+
+        @for (c of col.comandas; track c.id) {
+          <article class="tarjeta" [class.tarde]="tarde(c)" [class.nueva]="nuevas().has(c.id)">
+            <div class="arriba">
+              <div class="quien">
+                <strong>{{ c.titulo }}</strong>
+                @if (c.estado === 'LISTA') {
+                  <span>Listo {{ c.listaEn | date: 'HH:mm' }} · esperando al mozo</span>
+                } @else {
+                  <span>Llegó {{ c.enviadaEn | date: 'HH:mm' }} · {{ c.enviadaPor }}</span>
+                }
+              </div>
+              <span class="espera">{{ minutos(c) }} min</span>
+            </div>
+
+            @if (c.tipo === 'PARA_LLEVAR') {
+              <span class="para-llevar">
+                PARA LLEVAR
+                @if (c.horaRetiro) {
+                  · retira {{ c.horaRetiro | date: 'HH:mm' }}
+                }
+              </span>
+            }
+
+            <ul class="productos">
+              @for (item of c.items; track $index) {
+                <li>
+                  <span class="por">{{ item.cantidad }}×</span>
+                  <span class="detalle">
+                    <span>{{ item.nombre }}</span>
+                    @if (item.notas) {
+                      <span class="nota">{{ item.notas }}</span>
+                    }
+                  </span>
+                </li>
+              }
+            </ul>
+
+            @if (c.estado !== 'LISTA' || puedeEntregar()) {
+              <button
+                type="button"
+                class="avanzar"
+                [class]="c.estado.toLowerCase()"
+                [disabled]="trabajando() === c.id"
+                (click)="avanzar(c)"
+              >
+                {{ trabajando() === c.id ? '…' : col.boton }}
+              </button>
+            }
+          </article>
+        } @empty {
+          <p class="vacia">
+            @if (cargando()) {
+              Cargando…
+            } @else {
+              Sin pedidos
+            }
+          </p>
+        }
+      </section>
+    }
+  </div>
+</div>

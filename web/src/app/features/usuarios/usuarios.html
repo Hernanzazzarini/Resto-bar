@@ -1,0 +1,150 @@
+<div class="pagina">
+  <header class="encabezado">
+    <div class="titulo">
+      <h1>Usuarios</h1>
+      <span>
+        @for (r of resumen(); track r.rol; let ultimo = $last) {
+          {{ nombreRol[r.rol] }}: {{ r.cantidad }}{{ ultimo ? '' : ' · ' }}
+        }
+      </span>
+    </div>
+    <button type="button" class="btn" (click)="formulario.set({ usuario: null })">
+      + Nuevo usuario
+    </button>
+  </header>
+
+  @if (aviso()) {
+    <p class="aviso">✓ {{ aviso() }}</p>
+  }
+  @if (error()) {
+    <p class="alerta-error">{{ error() }}</p>
+  }
+
+  @if (inactivos() > 0) {
+    <label class="ver-inactivos">
+      <input
+        type="checkbox"
+        [checked]="verInactivos()"
+        (change)="verInactivos.set(!verInactivos())"
+      />
+      Mostrar desactivados ({{ inactivos() }})
+    </label>
+  }
+
+  <section class="lista">
+    @for (u of lista(); track u.id) {
+      <article class="usuario" [class.inactivo]="!u.activo">
+        <div class="avatar" [class]="'avatar ' + u.rol.toLowerCase()">
+          {{ iniciales(u.nombre) }}
+        </div>
+
+        <div class="datos">
+          <div class="nombre">
+            <strong>{{ u.nombre }}</strong>
+            @if (u.id === miId) {
+              <span class="chip vos">Vos</span>
+            }
+            @if (!u.activo) {
+              <span class="chip gris">Desactivado</span>
+            }
+          </div>
+          <span class="email">{{ u.email }}</span>
+        </div>
+
+        <span class="rol" [class]="'rol ' + u.rol.toLowerCase()">{{ nombreRol[u.rol] }}</span>
+        <span class="desde">Desde {{ u.creadoEn | date: 'dd/MM/yyyy' }}</span>
+
+        <div class="acciones-usuario">
+          @if (u.activo) {
+            <button type="button" class="link" (click)="formulario.set({ usuario: u })">
+              Editar
+            </button>
+            <button type="button" class="link" (click)="resetear.set(u)">Nueva contraseña</button>
+            @if (u.id !== miId) {
+              <button
+                type="button"
+                class="link peligro"
+                [disabled]="trabajando() === u.id"
+                (click)="confirmarDesactivar.set(u)"
+              >
+                Desactivar
+              </button>
+            }
+          } @else {
+            <button
+              type="button"
+              class="link"
+              [disabled]="trabajando() === u.id"
+              (click)="cambiarActivo(u, true)"
+            >
+              Reactivar
+            </button>
+          }
+        </div>
+      </article>
+    } @empty {
+      <p class="vacio">{{ cargando() ? 'Cargando usuarios…' : 'No hay usuarios.' }}</p>
+    }
+  </section>
+</div>
+
+<!-- Ventana: nuevo / editar -->
+@if (formulario(); as f) {
+  <app-form-usuario
+    [usuario]="f.usuario"
+    [esUnoMismo]="f.usuario?.id === miId"
+    (guardado)="alGuardar($event)"
+    (cerrar)="formulario.set(null)"
+  />
+}
+
+<!-- Ventana: nueva contraseña -->
+@if (resetear(); as u) {
+  <app-nueva-password [usuario]="u" (cerrar)="resetear.set(null)" />
+}
+
+<!-- Ventana: confirmar desactivar -->
+@if (confirmarDesactivar(); as u) {
+  <div class="fondo-modal" (click)="confirmarDesactivar.set(null)">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <h2>Desactivar a {{ u.nombre }}</h2>
+      <p>
+        No va a poder entrar más al sistema, y si tiene la sesión abierta, queda afuera al instante.
+        Sus ventas y movimientos se conservan. Lo podés reactivar cuando quieras.
+      </p>
+      <div class="acciones">
+        <button type="button" class="btn-secundario" (click)="confirmarDesactivar.set(null)">
+          Volver
+        </button>
+        <button type="button" class="btn-peligro" (click)="cambiarActivo(u, false)">
+          Desactivar
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Ventana: usuario recién creado (sus datos para entregárselos) -->
+@if (recienCreado(); as c) {
+  <div class="fondo-modal">
+    <div class="modal">
+      <h2>Usuario creado</h2>
+      <p>
+        Dale estos datos a <strong>{{ c.usuario.nombre }}</strong>. Por seguridad, la contraseña
+        <strong>no se vuelve a mostrar</strong>.
+      </p>
+      <div class="credenciales">
+        <span>Email</span>
+        <code>{{ c.usuario.email }}</code>
+        <span>Contraseña</span>
+        <code>{{ c.password }}</code>
+      </div>
+      <div class="acciones">
+        <button type="button" class="btn-secundario" (click)="copiarPassword(c.password)">
+          {{ copiado() ? '✓ Copiada' : 'Copiar contraseña' }}
+        </button>
+        <button type="button" class="btn" (click)="recienCreado.set(null)">Listo</button>
+      </div>
+    </div>
+  </div>
+}

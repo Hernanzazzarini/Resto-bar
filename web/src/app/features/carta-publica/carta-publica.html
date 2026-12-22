@@ -1,0 +1,112 @@
+<div class="pagina">
+  @if (cargando()) {
+    <p class="estado">Cargando la carta…</p>
+  } @else if (error() === 'qr-invalido') {
+    <div class="estado">
+      <span class="icono">🔍</span>
+      <h1>Código no válido</h1>
+      <p>Este QR ya no funciona. Pedile al mozo la carta o un código nuevo.</p>
+    </div>
+  } @else if (error() === 'sin-conexion') {
+    <div class="estado">
+      <span class="icono">📶</span>
+      <h1>No pudimos cargar la carta</h1>
+      <p>Revisá tu conexión a internet y probá de nuevo.</p>
+      <button type="button" class="btn" (click)="cargar()">Reintentar</button>
+    </div>
+  } @else if (carta(); as c) {
+    <!-- ===== Encabezado ===== -->
+    <header class="encabezado">
+      <span class="local">{{ c.local.nombre }}</span>
+      <h1>Nuestra carta</h1>
+      <span class="mesa">Mesa {{ c.mesa.numero }}</span>
+    </header>
+
+    <!-- ===== Buscador + categorías (quedan fijos arriba al bajar) ===== -->
+    <nav class="barra">
+      <input
+        type="search"
+        class="buscar"
+        placeholder="Buscar… (ej: milanesa, cerveza)"
+        aria-label="Buscar en la carta"
+        [value]="busqueda()"
+        (input)="busqueda.set($any($event.target).value)"
+      />
+      @if (!busqueda()) {
+        <div class="categorias">
+          @for (cat of c.categorias; track cat.nombre; let i = $index) {
+            <button type="button" [class.activa]="categoriaActiva() === i" (click)="irA(i)">
+              {{ cat.nombre }}
+            </button>
+          }
+        </div>
+      }
+    </nav>
+
+    <!-- ===== Productos por categoría ===== -->
+    <main>
+      @for (cat of categorias(); track cat.nombre) {
+        <section class="seccion" [id]="'categoria-' + cat.indice">
+          <h2>{{ cat.nombre }}</h2>
+          @for (p of cat.productos; track p.nombre) {
+            <article class="producto">
+              <div class="texto">
+                <h3>{{ p.nombre }}</h3>
+                @if (p.descripcion) {
+                  <p>{{ p.descripcion }}</p>
+                }
+                <span class="precio">{{ p.precio | precio }}</span>
+              </div>
+              @if (p.imagenUrl) {
+                <!-- Al tocar la foto se ve grande -->
+                <button
+                  type="button"
+                  class="foto"
+                  [attr.aria-label]="'Ver foto de ' + p.nombre"
+                  (click)="fotoAmpliada.set(p)"
+                >
+                  <img
+                    [src]="p.imagenUrl"
+                    alt=""
+                    loading="lazy"
+                    (error)="$any($event.target).parentElement.hidden = true"
+                  />
+                </button>
+              }
+            </article>
+          }
+        </section>
+      } @empty {
+        <p class="vacio">
+          @if (busqueda()) {
+            No encontramos "{{ busqueda() }}" en la carta.
+          } @else {
+            Todavía no hay productos en la carta.
+          }
+        </p>
+      }
+    </main>
+
+    <footer class="pie">
+      <p>🙋 Para pedir, llamá al mozo.</p>
+      <p class="chico">Precios en pesos argentinos.</p>
+    </footer>
+
+    <!-- ===== Foto grande ===== -->
+    @if (fotoAmpliada(); as f) {
+      <div
+        class="foto-grande"
+        role="dialog"
+        [attr.aria-label]="f.nombre"
+        (click)="fotoAmpliada.set(null)"
+      >
+        <img [src]="f.imagenUrl" [alt]="f.nombre" />
+        <div class="foto-pie">
+          <strong>{{ f.nombre }}</strong>
+          <span>{{ f.precio | precio }}</span>
+        </div>
+        <button type="button" class="cerrar" aria-label="Cerrar">✕</button>
+      </div>
+    }
+  }
+</div>

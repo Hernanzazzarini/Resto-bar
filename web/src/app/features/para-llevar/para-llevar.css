@@ -1,0 +1,226 @@
+.pagina {
+  padding: 24px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.encabezado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.titulo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.titulo h1 {
+  font-size: 28px;
+}
+
+.titulo span {
+  color: var(--texto-suave);
+}
+
+.alerta-error {
+  margin: 0;
+}
+
+.cobro-hecho {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border: 1px solid #86efac;
+  border-radius: 12px;
+  background: #f0fdf4;
+  color: #14532d;
+}
+
+.cobro-hecho span {
+  margin-right: auto;
+}
+
+.cobro-hecho .btn-secundario {
+  padding: 8px 12px;
+}
+
+.cobro-hecho .cerrar {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+/* ---------- Lista + panel ---------- */
+.cuerpo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  align-items: flex-start;
+}
+
+.lista {
+  flex: 1 1 420px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px;
+  border: 1px solid var(--borde);
+  border-radius: 16px;
+  background: var(--superficie);
+}
+
+.lado {
+  flex: 0 1 420px;
+  min-width: 320px;
+}
+
+.filtros {
+  display: flex;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--borde);
+  align-self: flex-start;
+}
+
+.filtros button {
+  height: 34px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #44403c;
+  cursor: pointer;
+}
+
+.filtros button.activo {
+  background: var(--superficie);
+  color: var(--texto);
+  font-weight: 600;
+}
+
+/* Cada pedido de la lista */
+.pedido {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+  background: var(--superficie);
+  text-align: left;
+  cursor: pointer;
+}
+
+.pedido:hover {
+  background: #fffbeb;
+}
+
+.pedido.elegido {
+  border-color: var(--texto);
+  box-shadow: 0 0 0 1px var(--texto);
+}
+
+.hora {
+  min-width: 64px;
+  display: flex;
+  flex-direction: column;
+}
+
+.hora strong {
+  font-family: var(--fuente-titulos);
+  font-size: 20px;
+}
+
+.hora small {
+  color: var(--texto-suave);
+}
+
+/* Ya pasó la hora de retiro y no se cobró */
+.atrasado .hora small {
+  color: var(--error);
+  font-weight: 700;
+}
+
+.datos {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.etiquetas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.etiqueta {
+  padding: 3px 8px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.cocina-pendiente,
+.cocina-en_preparacion {
+  background: #dbeafe;
+  color: #1e3a8a;
+}
+
+.cocina-lista {
+  background: var(--ok);
+  color: #ffffff;
+}
+
+.cocina-entregada {
+  background: var(--fondo);
+  color: var(--texto-suave);
+}
+
+.falta {
+  background: #ffedd5;
+  color: #7c2d12;
+}
+
+.ticket {
+  background: #fef3c7;
+  color: #78350f;
+}
+
+.cobrado {
+  background: var(--ok-fondo);
+  color: var(--ok);
+}
+
+.importe {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.vacio {
+  margin: 0;
+  padding: 24px;
+  color: var(--texto-suave);
+  text-align: center;
+}
+
+.ayuda {
+  padding: 24px;
+  border: 1px dashed #d6d3d1;
+  border-radius: 16px;
+  color: var(--texto-suave);
+  text-align: center;
+}
+
+.ayuda p {
+  margin: 4px 0;
+}

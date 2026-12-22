@@ -1,0 +1,107 @@
+<aside class="panel">
+  <div class="cabecera">
+    <div>
+      <h2>{{ pedido().cliente }}</h2>
+      <span class="sub">
+        Retira {{ pedido().horaRetiro | date: 'HH:mm' }}
+        @if (pedido().telefono) {
+          · Tel. {{ pedido().telefono }}
+        }
+      </span>
+    </div>
+    <button type="button" class="cerrar" aria-label="Cerrar" (click)="cerrar.emit()">✕</button>
+  </div>
+
+  <!-- Cómo va en la cocina -->
+  @for (c of comandas(); track c.id) {
+    <div class="cocina" [class.lista]="c.estado === 'LISTA'">
+      <strong>{{ estadoCocina[c.estado] }}</strong>
+      @if (c.estado === 'LISTA') {
+        <button type="button" class="btn-ok" [disabled]="trabajando()" (click)="entregar(c)">
+          Se lo llevó
+        </button>
+      }
+    </div>
+  }
+
+  <!-- Lo que pidió -->
+  @if (orden(); as o) {
+    <ul class="items">
+      @for (item of activos(); track item.id) {
+        <li>
+          <span class="cantidad">{{ item.cantidad }}</span>
+          <div class="nombre">
+            <span>{{ item.nombreProducto }}</span>
+            @if (item.notas) {
+              <small>{{ item.notas }}</small>
+            }
+          </div>
+          <span class="subtotal">{{ item.subtotal | precio }}</span>
+        </li>
+      }
+    </ul>
+
+    <div class="total">
+      <span>Total</span>
+      <strong>{{ o.total | precio }}</strong>
+    </div>
+
+    @if (abierto()) {
+      <!-- Cobro: el mismo componente que en el salón -->
+      <app-cobro-mesa
+        [orden]="o"
+        [ticket]="ticket()"
+        [titulo]="titulo()"
+        [hayProductos]="activos().length > 0"
+        (cambio)="alCambiarTicket($event)"
+      />
+      @if (!ticket()) {
+        <button type="button" class="link-peligro" (click)="cancelando.set(true); motivo = ''">
+          Cancelar pedido (el cliente no viene)
+        </button>
+      }
+    } @else if (pedido().ticket; as t) {
+      <div class="cobrado">
+        <span>✓ Cobrado · Ticket N° {{ numero(t.numero) }}</span>
+        <button type="button" class="btn-secundario" (click)="caja.imprimir(t.id)">
+          Reimprimir
+        </button>
+      </div>
+    }
+  } @else {
+    <p class="vacio">Cargando…</p>
+  }
+
+  @if (error()) {
+    <p class="alerta-error">{{ error() }}</p>
+  }
+</aside>
+
+<!-- Ventana: cancelar pedido -->
+@if (cancelando()) {
+  <div class="fondo-modal" (click)="cancelando.set(false)">
+    <form class="modal" (click)="$event.stopPropagation()" (ngSubmit)="cancelar()">
+      <h2>Cancelar pedido</h2>
+      <p>Se anula el pedido de {{ pedido().cliente }}. Queda registrado en la auditoría.</p>
+      <label class="campo">
+        Motivo
+        <input
+          name="motivo"
+          required
+          maxlength="200"
+          placeholder="Ej: avisó que no viene"
+          [(ngModel)]="motivo"
+        />
+      </label>
+      @if (error()) {
+        <p class="alerta-error">{{ error() }}</p>
+      }
+      <div class="acciones">
+        <button type="button" class="btn-secundario" (click)="cancelando.set(false)">Volver</button>
+        <button type="submit" class="btn-peligro" [disabled]="trabajando() || !motivo.trim()">
+          Cancelar pedido
+        </button>
+      </div>
+    </form>
+  </div>
+}

@@ -1,0 +1,50 @@
+.opciones-tipo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.opciones-tipo label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 2px solid #e7e5e4;
+  border-radius: 10px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+/* Se oculta el circulito del radio: se marca la opción entera */
+.opciones-tipo input {
+  display: none;
+}
+
+.opciones-tipo label.elegido {
+  border-color: var(--acento);
+  background: #fffbeb;
+}
+
+.ayuda {
+  color: var(--texto-suave);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.casilla {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.casilla input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--acento-oscuro);
+}
+
+.alerta-error {
+  margin: 0;
+}

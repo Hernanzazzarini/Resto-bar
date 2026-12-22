@@ -1,0 +1,237 @@
+.pagina {
+  padding: 24px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.encabezado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.titulo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.titulo h1 {
+  font-size: 28px;
+}
+
+.titulo span {
+  color: var(--texto-suave);
+}
+
+.aviso {
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid #86efac;
+  border-radius: 10px;
+  background: #f0fdf4;
+  color: #14532d;
+}
+
+.alerta-error {
+  margin: 0;
+}
+
+.ver-inactivos {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--texto-suave);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.ver-inactivos input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--acento-oscuro);
+}
+
+/* ---------- Lista ---------- */
+.lista {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--borde);
+  border-radius: 14px;
+  background: var(--superficie);
+  overflow: hidden;
+}
+
+.usuario {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 18px;
+  border-top: 1px solid var(--borde);
+}
+
+.usuario:first-child {
+  border-top: 0;
+}
+
+.usuario.inactivo {
+  background: #fafaf9;
+}
+
+.usuario.inactivo .avatar,
+.usuario.inactivo .datos,
+.usuario.inactivo .rol {
+  opacity: 0.55;
+}
+
+.avatar {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #e7e5e4;
+  font-weight: 700;
+}
+
+/* Un color por rol (el mismo para el circulito y la etiqueta) */
+.avatar.dueno,
+.rol.dueno {
+  background: #fef3c7;
+  color: #78350f;
+}
+
+.avatar.encargado,
+.rol.encargado {
+  background: #dbeafe;
+  color: #1e3a8a;
+}
+
+.avatar.mozo,
+.rol.mozo {
+  background: #dcfce7;
+  color: #14532d;
+}
+
+.avatar.cocina,
+.rol.cocina {
+  background: #ffedd5;
+  color: #7c2d12;
+}
+
+.datos {
+  flex: 1;
+  min-width: 200px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nombre {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.email {
+  color: var(--texto-suave);
+  font-size: 13px;
+}
+
+.chip {
+  padding: 2px 8px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.chip.vos {
+  background: var(--oscuro);
+  color: #ffffff;
+}
+
+.chip.gris {
+  background: #e7e5e4;
+  color: var(--texto-suave);
+}
+
+.rol {
+  min-width: 90px;
+  padding: 4px 10px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.desde {
+  min-width: 110px;
+  color: var(--texto-tenue);
+  font-size: 12px;
+}
+
+.acciones-usuario {
+  display: flex;
+  gap: 14px;
+  min-width: 250px;
+  justify-content: flex-end;
+}
+
+.link {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--acento-oscuro);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.link.peligro {
+  color: var(--error);
+}
+
+.link:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.vacio {
+  margin: 0;
+  padding: 32px;
+  color: var(--texto-suave);
+  text-align: center;
+}
+
+/* ---------- Ventanas ---------- */
+.modal p {
+  margin: 0;
+}
+
+.credenciales {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 14px;
+  border: 1px dashed #d6d3d1;
+  border-radius: 12px;
+  background: var(--fondo);
+}
+
+.credenciales span {
+  color: var(--texto-suave);
+  font-size: 13px;
+}
+
+.credenciales code {
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 16px;
+  font-weight: 700;
+  word-break: break-all;
+}

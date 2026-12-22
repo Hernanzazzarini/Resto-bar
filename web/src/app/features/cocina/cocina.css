@@ -1,0 +1,274 @@
+/* Pantalla oscura: se lee bien de lejos y no encandila en la cocina */
+.pagina {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 20px 24px;
+  background: #0c0a09;
+  color: #fafaf9;
+}
+
+/* ---------- Encabezado ---------- */
+.encabezado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.titulo {
+  display: flex;
+  flex-direction: column;
+  margin-right: auto;
+}
+
+.titulo h1 {
+  font-size: 26px;
+}
+
+.titulo span {
+  font-size: 13px;
+  color: var(--texto-tenue);
+}
+
+.sonido {
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid #57534e;
+  border-radius: 18px;
+  background: #1c1917;
+  color: #fbbf24;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sonido.activo {
+  display: flex;
+  align-items: center;
+  border-color: transparent;
+  color: #d6d3d1;
+  font-weight: 400;
+  cursor: default;
+}
+
+.reloj {
+  font-family: var(--fuente-titulos);
+  font-size: 30px;
+  font-weight: 700;
+}
+
+/* ---------- Columnas ---------- */
+.columnas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.columna {
+  min-height: 560px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 16px;
+  background: #1c1917;
+}
+
+.cabecera-columna {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 2px 4px;
+}
+
+.cabecera-columna h2 {
+  font-family: var(--fuente);
+  font-size: 16px;
+}
+
+.punto {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.punto.pendiente {
+  background: #f59e0b;
+}
+
+.punto.en_preparacion {
+  background: #60a5fa;
+}
+
+.punto.lista {
+  background: #22c55e;
+}
+
+.cantidad {
+  min-width: 26px;
+  height: 26px;
+  margin-left: auto;
+  display: grid;
+  place-items: center;
+  padding: 0 8px;
+  border-radius: 13px;
+  background: #292524;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.vacia {
+  margin: 0;
+  padding: 24px 0;
+  color: #78716c;
+  text-align: center;
+}
+
+/* ---------- Tarjeta de cada pedido ---------- */
+.tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border: 2px solid #292524;
+  border-radius: 14px;
+  background: #292524;
+}
+
+/* Recién llegada: borde ámbar que "late" unos segundos */
+.tarjeta.nueva {
+  border-color: #f59e0b;
+  animation: latido 1s ease-in-out 4;
+}
+
+@keyframes latido {
+  50% {
+    box-shadow: 0 0 0 6px rgb(245 158 11 / 35%);
+  }
+}
+
+/* Demorada: borde rojo */
+.tarjeta.tarde {
+  border-color: #f87171;
+}
+
+.arriba {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.quien {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-right: auto;
+}
+
+.quien strong {
+  font-family: var(--fuente-titulos);
+  font-size: 22px;
+  line-height: 1.1;
+}
+
+.quien span {
+  font-size: 12.5px;
+  color: #d6d3d1;
+}
+
+.espera {
+  height: 28px;
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  border-radius: 14px;
+  background: #1c1917;
+  color: #e7e5e4;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.tarde .espera {
+  background: #f87171;
+  color: #450a0a;
+}
+
+.para-llevar {
+  align-self: flex-start;
+  padding: 4px 10px;
+  border-radius: 12px;
+  background: #f59e0b;
+  color: #1c1917;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.productos {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.productos li {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.por {
+  min-width: 28px;
+  font-family: var(--fuente-titulos);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.detalle {
+  display: flex;
+  flex-direction: column;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+/* Las notas en rojo claro para que no se pasen por alto */
+.nota {
+  color: #fca5a5;
+  font-size: 13px;
+}
+
+/* ---------- Botón grande (se toca con el dedo) ---------- */
+.avanzar {
+  height: 52px;
+  border: 0;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.avanzar:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.avanzar.pendiente {
+  background: #f59e0b;
+  color: #1c1917;
+}
+
+.avanzar.en_preparacion {
+  background: #22c55e;
+  color: #052e16;
+}
+
+.avanzar.lista {
+  border: 2px solid #57534e;
+  background: transparent;
+  color: #fafaf9;
+}

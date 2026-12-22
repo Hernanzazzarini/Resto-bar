@@ -1,0 +1,53 @@
+<div class="fondo-modal" (click)="cerrar.emit()">
+  <form class="modal" (click)="$event.stopPropagation()" (ngSubmit)="guardar()">
+    <h2>{{ categoria() ? 'Editar categoría' : 'Nueva categoría' }}</h2>
+
+    <label class="campo">
+      Nombre
+      <input
+        name="nombre"
+        required
+        maxlength="80"
+        placeholder="Ej: Hamburguesas"
+        [(ngModel)]="nombre"
+      />
+    </label>
+
+    <!-- COMIDA o BEBIDA: define si sus productos nuevos van a cocina por defecto -->
+    <div class="campo">
+      Tipo
+      <div class="opciones-tipo">
+        <label [class.elegido]="tipo === 'COMIDA'">
+          <input type="radio" name="tipo" value="COMIDA" [(ngModel)]="tipo" />
+          🍔 Comida
+        </label>
+        <label [class.elegido]="tipo === 'BEBIDA'">
+          <input type="radio" name="tipo" value="BEBIDA" [(ngModel)]="tipo" />
+          🥤 Bebida
+        </label>
+      </div>
+    </div>
+
+    <label class="campo">
+      Posición en la carta
+      <input name="orden" type="number" min="0" required [(ngModel)]="orden" />
+      <span class="ayuda">1 se muestra primero, 2 después, y así.</span>
+    </label>
+
+    <label class="casilla">
+      <input type="checkbox" name="activa" [(ngModel)]="activa" />
+      Mostrar en la carta
+    </label>
+
+    @if (error()) {
+      <p class="alerta-error">{{ error() }}</p>
+    }
+
+    <div class="acciones">
+      <button type="button" class="btn-secundario" (click)="cerrar.emit()">Cancelar</button>
+      <button type="submit" class="btn" [disabled]="!valido() || guardando()">
+        {{ guardando() ? 'Guardando…' : 'Guardar' }}
+      </button>
+    </div>
+  </form>
+</div>

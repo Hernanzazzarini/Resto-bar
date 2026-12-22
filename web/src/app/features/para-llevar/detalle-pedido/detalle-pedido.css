@@ -1,0 +1,155 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid var(--borde);
+  border-radius: 16px;
+  background: var(--superficie);
+}
+
+.cabecera {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.cabecera > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cabecera h2 {
+  font-size: 22px;
+}
+
+.sub {
+  color: var(--texto-suave);
+}
+
+.cerrar {
+  border: 0;
+  background: transparent;
+  color: var(--texto-suave);
+  font-size: 16px;
+  cursor: pointer;
+}
+
+/* Estado en la cocina */
+.cocina {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid #bfdbfe;
+  border-radius: 10px;
+  background: #eff6ff;
+  color: #1e3a8a;
+}
+
+.cocina.lista {
+  border-color: var(--ok);
+  background: #f0fdf4;
+  color: #14532d;
+}
+
+.btn-ok {
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--ok);
+  color: #ffffff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Productos */
+.items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.items li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--borde);
+}
+
+.cantidad {
+  min-width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--fondo);
+  font-weight: 700;
+}
+
+.nombre {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.nombre small {
+  color: var(--texto-suave);
+}
+
+.subtotal {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 16px;
+}
+
+.total strong {
+  font-family: var(--fuente-titulos);
+  font-size: 22px;
+}
+
+.cobrado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--ok-fondo);
+  color: var(--ok);
+  font-weight: 600;
+}
+
+.cobrado .btn-secundario {
+  padding: 8px 12px;
+}
+
+.link-peligro {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--error);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.vacio {
+  margin: 0;
+  color: var(--texto-suave);
+}
+
+.alerta-error {
+  margin: 0;
+}

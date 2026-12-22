@@ -1,0 +1,71 @@
+.ancha {
+  max-width: 540px;
+}
+
+/* ---------- Roles ---------- */
+.roles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.roles label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 2px solid #e7e5e4;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+/* Se oculta el circulito del radio: se marca la tarjeta entera */
+.roles input {
+  display: none;
+}
+
+.roles label.elegido {
+  border-color: var(--acento);
+  background: #fffbeb;
+}
+
+.roles small {
+  color: var(--texto-suave);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.35;
+}
+
+.aviso-rol {
+  margin: 0;
+  color: var(--texto-suave);
+  font-weight: 400;
+}
+
+/* ---------- Contraseña ---------- */
+.clave {
+  display: flex;
+  gap: 6px;
+}
+
+.clave input {
+  flex: 1;
+  min-width: 0;
+  font-family: ui-monospace, Menlo, monospace;
+}
+
+.clave .btn-secundario {
+  padding: 8px 10px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.ayuda {
+  color: var(--texto-suave);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.alerta-error {
+  margin: 0;
+}

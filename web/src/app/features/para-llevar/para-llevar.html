@@ -1,0 +1,114 @@
+<div class="pagina">
+  <header class="encabezado">
+    <div class="titulo">
+      <h1>Para llevar</h1>
+      <span>Pedidos recibidos por WhatsApp</span>
+    </div>
+    <button type="button" class="btn" (click)="panel.set('nuevo')">+ Nuevo pedido</button>
+  </header>
+
+  <!-- Último cobro (igual que en el Salón) -->
+  @if (caja.ultimoCobro(); as c) {
+    <div class="cobro-hecho">
+      <span>
+        ✓ <strong>{{ c.titulo }}</strong> cobrado · {{ c.ticket.total | precio }}
+        @if (c.vuelto > 0) {
+          · <strong>Vuelto: {{ c.vuelto | precio }}</strong>
+        }
+      </span>
+      <button type="button" class="btn-secundario" (click)="caja.imprimir(c.ticket.id)">
+        Imprimir
+      </button>
+      <button type="button" class="cerrar" aria-label="Cerrar" (click)="caja.ultimoCobro.set(null)">
+        ✕
+      </button>
+    </div>
+  }
+
+  @if (error()) {
+    <p class="alerta-error">{{ error() }}</p>
+  }
+
+  <div class="cuerpo">
+    <section class="lista">
+      <div class="filtros">
+        <button
+          type="button"
+          [class.activo]="filtro() === 'pendientes'"
+          (click)="filtro.set('pendientes')"
+        >
+          Por entregar · {{ cuenta().pendientes }}
+        </button>
+        <button
+          type="button"
+          [class.activo]="filtro() === 'cobrados'"
+          (click)="filtro.set('cobrados')"
+        >
+          Cobrados · {{ cuenta().cobrados }}
+        </button>
+        <button type="button" [class.activo]="filtro() === 'todos'" (click)="filtro.set('todos')">
+          Todos
+        </button>
+      </div>
+
+      @for (p of filtrados(); track p.ordenId) {
+        <button
+          type="button"
+          class="pedido"
+          [class.elegido]="panel() === p.ordenId"
+          [class.atrasado]="atrasado(p)"
+          (click)="panel.set(p.ordenId)"
+        >
+          <div class="hora">
+            <strong>{{ p.horaRetiro | date: 'HH:mm' }}</strong>
+            @if (p.estadoOrden === 'ABIERTA') {
+              <small>{{ cuandoRetira(p) }}</small>
+            }
+          </div>
+          <div class="datos">
+            <strong>{{ p.cliente }}</strong>
+            <div class="etiquetas">
+              @if (p.cocina) {
+                <span class="etiqueta" [class]="'etiqueta cocina-' + p.cocina.toLowerCase()">
+                  {{ cocina[p.cocina] }}
+                </span>
+              }
+              @if (p.estadoOrden === 'CERRADA') {
+                <span class="etiqueta cobrado">Cobrado</span>
+              } @else if (p.ticket?.estado === 'PENDIENTE') {
+                <span class="etiqueta ticket">Ticket emitido</span>
+              } @else {
+                <span class="etiqueta falta">Falta cobrar</span>
+              }
+            </div>
+          </div>
+          <span class="importe">{{ p.total | precio }}</span>
+        </button>
+      } @empty {
+        <p class="vacio">
+          @if (cargando()) {
+            Cargando…
+          } @else if (filtro() === 'pendientes') {
+            No hay pedidos por entregar.
+          } @else {
+            No hay pedidos.
+          }
+        </p>
+      }
+    </section>
+
+    <!-- Panel derecho: pedido nuevo o detalle -->
+    <div class="lado">
+      @if (panel() === 'nuevo') {
+        <app-nuevo-pedido (creado)="alCrear($event)" (cerrar)="panel.set(null)" />
+      } @else if (seleccionado(); as p) {
+        <app-detalle-pedido [pedido]="p" (cambio)="cargar()" (cerrar)="panel.set(null)" />
+      } @else {
+        <div class="ayuda">
+          <p>Tocá un pedido para ver el detalle y cobrarlo,</p>
+          <p>o cargá uno nuevo con <strong>+ Nuevo pedido</strong>.</p>
+        </div>
+      }
+    </div>
+  </div>
+</div>

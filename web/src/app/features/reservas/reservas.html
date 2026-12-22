@@ -1,0 +1,153 @@
+<div class="pagina">
+  <header class="encabezado">
+    <div class="titulo">
+      <h1>Reservas</h1>
+      <span>Las reservas llegan por WhatsApp y se cargan acá</span>
+    </div>
+    <button type="button" class="btn" (click)="formulario.set({ reserva: null })">
+      + Nueva reserva
+    </button>
+  </header>
+
+  <!-- Elegir el día -->
+  <div class="dia">
+    <button type="button" class="flecha" aria-label="Día anterior" (click)="moverDia(-1)">‹</button>
+    <input
+      type="date"
+      aria-label="Día"
+      [value]="fecha()"
+      (change)="cambiarDia($any($event.target).value)"
+    />
+    <button type="button" class="flecha" aria-label="Día siguiente" (click)="moverDia(1)">›</button>
+    @if (!esHoy()) {
+      <button type="button" class="btn-secundario" (click)="cambiarDia(hoy)">Hoy</button>
+    }
+    <span class="resumen">
+      {{ resumen().reservas }} {{ resumen().reservas === 1 ? 'reserva' : 'reservas' }} ·
+      {{ resumen().personas }} personas
+      @if (resumen().porLlegar) {
+        · <strong>{{ resumen().porLlegar }} por llegar</strong>
+      }
+    </span>
+  </div>
+
+  @if (aviso()) {
+    <div class="aviso">
+      <span>✓ {{ aviso() }}</span>
+      <a routerLink="/salon">Ver en el salón</a>
+      <button type="button" aria-label="Cerrar" (click)="aviso.set(null)">✕</button>
+    </div>
+  }
+
+  @if (error()) {
+    <p class="alerta-error">{{ error() }}</p>
+  }
+
+  @if (esHoy() && !turno.abierto()) {
+    <p class="nota">Para sentar a los clientes que llegan hace falta un turno abierto.</p>
+  }
+
+  <!-- La agenda -->
+  <section class="agenda">
+    @for (r of reservas(); track r.id) {
+      <article
+        class="reserva"
+        [class.inactiva]="r.estado === 'CANCELADA' || r.estado === 'NO_VINO'"
+      >
+        <div class="hora">{{ r.fechaHora | date: 'HH:mm' }}</div>
+
+        <div class="datos">
+          <div class="nombre">
+            <strong>{{ r.apellido }}, {{ r.nombre }}</strong>
+            <span class="estado" [class]="'estado ' + r.estado.toLowerCase()">
+              {{ estado[r.estado] }}
+            </span>
+          </div>
+          <span class="detalle">
+            {{ r.personas }} personas · Mesa {{ r.mesa.numero }} ({{ r.mesa.zona }})
+            @if (r.telefono) {
+              · Tel. {{ r.telefono }}
+            }
+          </span>
+          @if (r.notas) {
+            <span class="notas">📝 {{ r.notas }}</span>
+          }
+        </div>
+
+        @if (r.estado === 'CONFIRMADA') {
+          <div class="acciones-reserva">
+            @if (esHoy()) {
+              <button
+                type="button"
+                class="btn"
+                [disabled]="trabajando() === r.id || !turno.abierto()"
+                (click)="sentar(r)"
+              >
+                Llegó: sentar
+              </button>
+            }
+            <button type="button" class="link" (click)="formulario.set({ reserva: r })">
+              Editar
+            </button>
+            @if (esHoy()) {
+              <button
+                type="button"
+                class="link"
+                (click)="confirmacion.set({ tipo: 'noVino', reserva: r })"
+              >
+                No vino
+              </button>
+            }
+            <button
+              type="button"
+              class="link peligro"
+              (click)="confirmacion.set({ tipo: 'cancelar', reserva: r })"
+            >
+              Cancelar
+            </button>
+          </div>
+        }
+      </article>
+    } @empty {
+      <p class="vacio">
+        @if (cargando()) {
+          Cargando…
+        } @else {
+          No hay reservas para este día.
+        }
+      </p>
+    }
+  </section>
+</div>
+
+<!-- Ventana: nueva reserva o editar -->
+@if (formulario(); as f) {
+  <app-form-reserva
+    [reserva]="f.reserva"
+    [fechaInicial]="fecha()"
+    (guardada)="alGuardar($event)"
+    (cerrar)="formulario.set(null)"
+  />
+}
+
+<!-- Ventana: confirmar cancelar / no vino -->
+@if (confirmacion(); as c) {
+  <div class="fondo-modal" (click)="confirmacion.set(null)">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <h2>{{ c.tipo === 'cancelar' ? 'Cancelar reserva' : 'Marcar que no vino' }}</h2>
+      <p>
+        {{ c.reserva.apellido }}, {{ c.reserva.nombre }} ·
+        {{ c.reserva.fechaHora | date: 'HH:mm' }} · Mesa {{ c.reserva.mesa.numero }}. La mesa queda
+        libre para otros clientes.
+      </p>
+      <div class="acciones">
+        <button type="button" class="btn-secundario" (click)="confirmacion.set(null)">
+          Volver
+        </button>
+        <button type="button" class="btn-peligro" (click)="confirmar()">
+          {{ c.tipo === 'cancelar' ? 'Cancelar reserva' : 'No vino' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

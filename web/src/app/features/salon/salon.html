@@ -1,0 +1,139 @@
+<div class="pagina">
+    <header class="encabezado">
+      <div class="titulo">
+        <h1>Salón</h1>
+        <span class="fecha">{{ fecha() }} · {{ hora() }} · actualizado en tiempo real</span>
+      </div>
+  
+      <!-- Una pestaña por zona (solo si hay más de una) -->
+      @if (zonas().length > 1) {
+        <div class="zonas">
+          @for (z of zonas(); track z) {
+            <button type="button" [class.activa]="z === zona()" (click)="zona.set(z)">{{ z }}</button>
+          }
+        </div>
+      }
+    </header>
+  
+    <!-- Aviso de turno cerrado -->
+    @if (!cargando() && !turnoService.abierto()) {
+      <div class="aviso-turno">
+        <div>
+          <strong>No hay un turno abierto.</strong>
+          @if (puedeAbrirTurno()) {
+            Para abrir mesas, primero abrí el turno.
+          } @else {
+            Pedile al encargado que abra el turno para poder abrir mesas.
+          }
+        </div>
+        @if (puedeAbrirTurno()) {
+          <button class="btn" type="button" (click)="mostrarAbrirTurno.set(true)">Abrir turno</button>
+        }
+      </div>
+    }
+  
+    <!-- Último cobro: queda a la vista para imprimir el ticket o ver el vuelto -->
+    @if (caja.ultimoCobro(); as c) {
+      <div class="cobrado">
+        <span>
+          ✓ <strong>{{ c.titulo }} cobrada</strong> · Ticket N° {{ numeroTicket(c.ticket.numero) }} ·
+          {{ c.ticket.total | precio }}
+          @if (c.vuelto > 0) {
+            · <strong>Vuelto: {{ c.vuelto | precio }}</strong>
+          }
+        </span>
+        <button type="button" class="btn-secundario" (click)="caja.imprimir(c.ticket.id)">
+          Imprimir
+        </button>
+        <button type="button" class="cerrar" aria-label="Cerrar" (click)="caja.ultimoCobro.set(null)">
+          ✕
+        </button>
+      </div>
+    }
+
+    @if (error()) {
+      <p class="alerta-error">{{ error() }}</p>
+    }
+  
+    <div class="cuerpo">
+      <section class="tarjeta-plano">
+        <!-- Referencias de colores, con la cantidad de mesas de cada estado -->
+        <div class="referencias">
+          <span><i class="muestra libre"></i>Libre · {{ contador().LIBRE }}</span>
+          <span><i class="muestra reservada"></i>Reservada · {{ contador().RESERVADA }}</span>
+          <span><i class="muestra ocupada"></i>Ocupada · {{ contador().OCUPADA }}</span>
+          <span class="ayuda">Tocá una mesa para ver su cuenta</span>
+        </div>
+  
+        <div class="scroll">
+          <div
+            class="plano"
+            [style.width.px]="tamanoPlano().ancho"
+            [style.height.px]="tamanoPlano().alto"
+          >
+            @if (cargando()) {
+              <p class="cargando">Cargando mesas…</p>
+            }
+  
+            <!-- Cada mesa se dibuja en su posición (x, y) con su tamaño y forma -->
+            @for (mesa of mesasEnPlano(); track mesa.id) {
+              <button
+                type="button"
+                class="mesa"
+                [class]="mesa.estado.toLowerCase()"
+                [class.redonda]="mesa.forma === 'REDONDA'"
+                [class.elegida]="mesa.id === seleccionadaId()"
+                [style.left.px]="mesa.x"
+                [style.top.px]="mesa.y"
+                [style.width.px]="mesa.ancho"
+                [style.height.px]="mesa.alto"
+                [attr.aria-label]="'Mesa ' + mesa.numero + ', ' + etiqueta[mesa.estado]"
+                (click)="seleccionar(mesa)"
+              >
+                <span class="numero">{{ mesa.numero }}</span>
+                <span class="estado">{{ etiqueta[mesa.estado] }}</span>
+                <span class="detalle">{{ mesa.detalle }}</span>
+              </button>
+            }
+          </div>
+        </div>
+      </section>
+  
+      <!-- Panel lateral de la mesa elegida -->
+      @if (seleccionada(); as mesa) {
+        <app-panel-mesa
+          [mesa]="mesa"
+          [orden]="detalle()"
+          [turnoAbierto]="turnoService.abierto()"
+          [ocupado]="abriendo()"
+          [error]="errorPanel()"
+          (abrir)="abrirMesa($event)"
+          (actualizada)="aplicarOrden($event)"
+        (sentada)="alSentarReserva($event)"
+          (cerrar)="cerrarPanel()"
+        />
+      }
+    </div>
+  </div>
+  
+  <!-- Ventana para abrir el turno -->
+  @if (mostrarAbrirTurno()) {
+    <div class="fondo-modal" (click)="mostrarAbrirTurno.set(false)">
+      <form class="modal" (click)="$event.stopPropagation()" (ngSubmit)="abrirTurno()">
+        <h2>Abrir turno</h2>
+        <label class="campo">
+          Efectivo en caja al empezar
+          <input type="number" name="monto" min="0" step="100" [(ngModel)]="montoInicial" />
+        </label>
+        @if (errorTurno()) {
+          <p class="alerta-error">{{ errorTurno() }}</p>
+        }
+        <div class="acciones">
+          <button type="button" class="btn-secundario" (click)="mostrarAbrirTurno.set(false)">
+            Cancelar
+          </button>
+          <button type="submit" class="btn">Abrir turno</button>
+        </div>
+      </form>
+    </div>
+  }

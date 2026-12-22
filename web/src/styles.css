@@ -1,0 +1,165 @@
+/* Estilos globales: colores y tipografías del diseño, disponibles en toda la app */
+
+:root {
+  /* Colores */
+  --fondo: #f5f5f4;
+  --superficie: #ffffff;
+  --borde: #e7e5e4;
+  --texto: #1c1917;
+  --texto-suave: #57534e;
+  --texto-tenue: #a8a29e;
+  --oscuro: #171412;
+  --acento: #f59e0b;
+  --acento-oscuro: #b45309;
+  --ok: #15803d;
+  --ok-fondo: #dcfce7;
+  --error: #b91c1c;
+  --error-fondo: #fee2e2;
+
+  /* Tipografías */
+  --fuente: 'Inter', system-ui, sans-serif;
+  --fuente-titulos: 'Space Grotesk', sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--fondo);
+  color: var(--texto);
+  font-family: var(--fuente);
+  font-size: 14px;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--fuente-titulos);
+  margin: 0;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  font-size: inherit;
+}
+
+/* Botón principal (ámbar) reutilizable: <button class="btn"> */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 16px;
+  border: none;
+  border-radius: 10px;
+  background: var(--acento);
+  color: var(--oscuro);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn:hover {
+  filter: brightness(0.95);
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Campo de formulario reutilizable: <label class="campo">Texto <input></label> */
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-weight: 500;
+  color: var(--texto-suave);
+}
+
+.campo input {
+  padding: 11px 12px;
+  border: 1px solid #d6d3d1;
+  border-radius: 10px;
+  background: var(--superficie);
+  color: var(--texto);
+  outline: none;
+}
+
+.campo input:focus {
+  border-color: var(--acento);
+  box-shadow: 0 0 0 3px rgb(245 158 11 / 25%);
+}
+
+.campo small {
+  color: var(--error);
+  font-weight: 400;
+}
+
+.alerta-error {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--error-fondo);
+  color: var(--error);
+}
+
+/* Botón secundario (blanco con borde): <button class="btn-secundario"> */
+.btn-secundario {
+  padding: 11px 16px;
+  border: 1px solid #d6d3d1;
+  border-radius: 10px;
+  background: var(--superficie);
+  color: var(--texto);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Ventana modal: fondo oscuro + caja blanca centrada */
+.fondo-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgb(0 0 0 / 45%);
+}
+
+.modal {
+  width: 100%;
+  max-width: 380px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px;
+  border-radius: 16px;
+  background: var(--superficie);
+}
+
+.modal .acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+/* Botón rojo para acciones que no se pueden deshacer: <button class="btn-peligro"> */
+.btn-peligro {
+  padding: 11px 16px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--error);
+  color: #ffffff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-peligro:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

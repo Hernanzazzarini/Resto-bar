@@ -1,0 +1,78 @@
+.buscador {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  
+  .categorias {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  
+  .categorias button {
+    padding: 5px 10px;
+    border: 1px solid #d6d3d1;
+    border-radius: 99px;
+    background: var(--superficie);
+    font-size: 12px;
+    cursor: pointer;
+  }
+  
+  .categorias button.activa {
+    border-color: var(--texto);
+    background: var(--texto);
+    color: #ffffff;
+  }
+  
+  .resultados {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    max-height: 220px;
+    overflow-y: auto;
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+  }
+  
+  .resultados li + li {
+    border-top: 1px solid var(--borde);
+  }
+  
+  .resultados button {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 0;
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+  }
+  
+  .resultados button:hover:not(:disabled) {
+    background: #fff7ed;
+  }
+  
+  .resultados button:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+  
+  .precio {
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  
+  .agotado {
+    color: var(--error);
+    font-size: 12px;
+    font-weight: 600;
+  }
+  
+  .sin-resultados {
+    padding: 12px;
+    color: var(--texto-suave);
+    text-align: center;
+  }
