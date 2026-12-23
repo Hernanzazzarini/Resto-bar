@@ -4,5 +4,6 @@ import { ValueTransformer } from 'typeorm';
 // para no perder decimales. Esto las convierte a número al leerlas.
 export const decimalTransformer: ValueTransformer = {
   to: (valor?: number | null) => valor,
-  from: (valor?: string | null) => (valor === null || valor === undefined ? null : Number(valor)),
+  from: (valor?: string | null) =>
+    valor === null || valor === undefined ? null : Number(valor),
 };
