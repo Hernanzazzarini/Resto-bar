@@ -1,4 +1,9 @@
-import { CanActivate, ExecutionContext, ForbiddenException, Injectable } from '@nestjs/common';
+import {
+  CanActivate,
+  ExecutionContext,
+  ForbiddenException,
+  Injectable,
+} from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { ROLES_KEY } from '../decorators/roles.decorator';
 import { Rol } from '../enums/rol.enum';
@@ -18,7 +23,9 @@ export class RolesGuard implements CanActivate {
     // Sin @Roles: alcanza con estar logueado
     if (!rolesPermitidos || rolesPermitidos.length === 0) return true;
 
-    const usuario: UsuarioJwt | undefined = context.switchToHttp().getRequest().user;
+    const usuario: UsuarioJwt | undefined = context
+      .switchToHttp()
+      .getRequest().user;
     if (!usuario || !rolesPermitidos.includes(usuario.rol)) {
       throw new ForbiddenException('No tenés permiso para esta acción');
     }

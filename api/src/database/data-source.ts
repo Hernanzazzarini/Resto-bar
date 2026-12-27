@@ -22,7 +22,8 @@ export const dataSourceOptions: DataSourceOptions = {
 
   // NUNCA true: los cambios de tablas se hacen solo con migraciones
   synchronize: false,
-  logging: process.env.NODE_ENV === 'development' ? ['error', 'warn'] : ['error'],
+  logging:
+    process.env.NODE_ENV === 'development' ? ['error', 'warn'] : ['error'],
 };
 
 // Este objeto es el que usa el CLI de TypeORM para generar y correr migraciones

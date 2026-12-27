@@ -67,7 +67,10 @@ export class ReservasService {
       where: {
         mesaId,
         estado: EstadoReserva.CONFIRMADA,
-        fechaHora: Between(new Date(ahora - this.duracionMs), new Date(ahora + this.avisoMs)),
+        fechaHora: Between(
+          new Date(ahora - this.duracionMs),
+          new Date(ahora + this.avisoMs),
+        ),
       },
       order: { fechaHora: 'ASC' },
     });
